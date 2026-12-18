@@ -15,7 +15,7 @@ const outfit = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Import IQ",
+  title: "Coastal Components · Import IQ",
   description: "Automotive parts intelligence and operations for hydraulic component distributors.",
 };
 

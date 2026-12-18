@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
+import { Mail } from "lucide-react";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
 
@@ -7,7 +9,7 @@ function Logo({ light = false }: { light?: boolean }) {
     <span
       className={`text-lg font-bold tracking-wide ${light ? "text-white" : "text-brand-900"}`}
     >
-      IMPORT <span className={light ? "text-brand-300" : "text-brand-500"}>IQ</span>
+      <BrandLogo />
     </span>
   );
 }
@@ -57,6 +59,17 @@ export default function Home() {
             );
           })}
         </nav>
+
+        <footer className="mt-12 flex flex-col items-center gap-3 text-center">
+          <p className="text-xs font-medium uppercase tracking-wider text-brand-300">Contact us</p>
+          <a
+            href="mailto:eldon@capeparts.com?subject=Import%20IQ"
+            className="inline-flex items-center gap-3 rounded-2xl bg-white px-6 py-3 font-semibold text-brand-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-brand-700"><Mail size={18} strokeWidth={1.5} aria-hidden /></span>
+            eldon@capeparts.com
+          </a>
+        </footer>
       </main>
     </div>
   );

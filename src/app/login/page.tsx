@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -43,7 +44,7 @@ export default function LoginPage() {
       <main className="relative z-10 w-full max-w-[410px] rounded-[28px] bg-white px-7 py-9 shadow-[0_24px_60px_-20px_rgba(11,53,94,0.45)] sm:px-9">
         <div className="mb-7 text-center">
           <p className="text-lg font-bold tracking-wide text-brand-900">
-            IMPORT <span className="text-brand-500">IQ</span>
+            <BrandLogo />
           </p>
           <h1 className="mt-5 text-xl font-bold uppercase tracking-wide text-brand-900">Welcome back</h1>
         </div>

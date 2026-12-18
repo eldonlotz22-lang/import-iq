@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { notFound } from "next/navigation";
 import { House } from "lucide-react";
 import { MODULES, findModule } from "@/lib/modules";
@@ -18,7 +19,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <span className="text-base font-bold tracking-wide text-brand-900">
-            IMPORT <span className="text-brand-500">IQ</span>
+            <BrandLogo />
           </span>
           <Link
             href="/"

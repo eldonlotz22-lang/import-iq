@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { House, Plus, Trash2 } from "lucide-react";
@@ -97,7 +98,7 @@ export default function PartsPage() {
     <div className="min-h-dvh bg-brand-50 text-brand-900">
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <span className="text-base font-bold tracking-wide">IMPORT <span className="text-brand-500">IQ</span></span>
+          <span className="text-base font-bold tracking-wide"><BrandLogo /></span>
           <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition duration-200 hover:bg-brand-100">
             <House size={16} strokeWidth={1.5} aria-hidden /> Home
           </Link>
