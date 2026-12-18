@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MODULES } from "@/lib/modules";
+import { SignOutButton } from "@/components/SignOutButton";
 
 function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -22,9 +23,12 @@ export default function Home() {
 
       <header className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8">
         <Logo light />
-        <span className="rounded-full border border-brand-300/60 px-3 py-1 text-xs font-medium uppercase tracking-wider text-brand-100">
-          Prototype
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden rounded-full border border-brand-300/60 px-3 py-1 text-xs font-medium uppercase tracking-wider text-brand-100 sm:inline">
+            Prototype
+          </span>
+          <SignOutButton />
+        </div>
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 pb-12 sm:px-8">

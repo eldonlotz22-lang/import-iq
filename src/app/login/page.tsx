@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -19,7 +20,8 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setBusy(true);
-    const supabase = createSupabaseBrowserClient();
+    document.cookie = `import_iq_remember=${remember ? 1 : 0}; path=/; max-age=31536000; SameSite=Lax`;
+    const supabase = createSupabaseBrowserClient(remember);
     const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (authError) {
@@ -90,9 +92,9 @@ export default function LoginPage() {
 
           <div className="flex items-center justify-between">
             <CheckBox label="Remember me" checked={remember} onChange={setRemember} />
-            <span className="cursor-not-allowed text-sm font-medium text-muted" aria-disabled="true" title="Coming soon">
+            <Link href="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline">
               Forgot password
-            </span>
+            </Link>
           </div>
 
           {error && <p role="alert" className="text-center text-sm font-medium text-red-700">{error}</p>}
