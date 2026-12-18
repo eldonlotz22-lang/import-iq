@@ -10,7 +10,11 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 type Vehicle = {
   id: string;
   make: string;
+  series: string | null;
   model: string;
+  drivetrain: string | null;
+  ride_height: string | null;
+  engine_codes: string[];
   engine_size_l: number | null;
   engine_code: string | null;
   capacity_cc: number | null;
@@ -26,7 +30,7 @@ type Vehicle = {
 };
 
 const COLUMNS =
-  "id,make,model,engine_size_l,engine_code,capacity_cc,year_from,year_to_text,status,sources_count,found_in,check_notes,source_file,source_sheet,source_row";
+  "id,make,series,model,engine_size_l,engine_code,engine_codes,capacity_cc,drivetrain,ride_height,year_from,year_to_text,status,sources_count,found_in,check_notes,source_file,source_sheet,source_row";
 const SHOW_LIMIT = 200;
 
 function engineLabel(v: Vehicle) {
@@ -48,7 +52,7 @@ function yearMatches(v: Vehicle, year: number) {
 }
 
 const EMPTY: Omit<Vehicle, "id" | "source_file" | "source_sheet" | "source_row"> = {
-  make: "", model: "", engine_size_l: null, engine_code: null, capacity_cc: null,
+  make: "", series: null, model: "", drivetrain: null, ride_height: null, engine_codes: [], engine_size_l: null, engine_code: null, capacity_cc: null,
   year_from: null, year_to_text: null, status: "Manual entry", sources_count: null,
   found_in: null, check_notes: null,
 };
@@ -62,6 +66,7 @@ export default function VehiclesPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [make, setMake] = useState("");
+  const [series, setSeries] = useState("");
   const [model, setModel] = useState("");
   const [engine, setEngine] = useState("");
   const [year, setYear] = useState("");
@@ -88,32 +93,42 @@ export default function VehiclesPage() {
   useEffect(() => { loadAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const makes = useMemo(() => [...new Set(rows.map((r) => r.make))].sort(), [rows]);
-  const models = useMemo(
-    () => [...new Set(rows.filter((r) => r.make === make).map((r) => r.model))].sort(),
+  const seriesList = useMemo(
+    () => [...new Set(rows.filter((r) => r.make === make && r.series).map((r) => r.series as string))].sort(),
     [rows, make],
   );
+  const models = useMemo(
+    () => [...new Set(rows.filter((r) => r.make === make && (!series || r.series === series)).map((r) => r.model))].sort(),
+    [rows, make, series],
+  );
   const engines = useMemo(() => {
-    const set = new Set(rows.filter((r) => r.make === make && r.model === model).map(engineLabel));
+    const set = new Set(rows.filter((r) => r.make === make && (!series || r.series === series) && r.model === model).map(engineLabel));
     return [...set].sort();
-  }, [rows, make, model]);
+  }, [rows, make, series, model]);
 
   const filtered = useMemo(() => {
     const y = year ? Number(year) : null;
     return rows.filter((r) =>
       (!make || r.make === make) &&
+      (!series || r.series === series) &&
       (!model || r.model === model) &&
       (!engine || engineLabel(r) === engine) &&
       (y == null || yearMatches(r, y)),
     );
-  }, [rows, make, model, engine, year]);
+  }, [rows, make, series, model, engine, year]);
 
-  function pickMake(v: string) { setMake(v); setModel(""); setEngine(""); }
+  function pickMake(v: string) { setMake(v); setSeries(""); setModel(""); setEngine(""); }
+  function pickSeries(v: string) { setSeries(v); setModel(""); setEngine(""); }
   function pickModel(v: string) { setModel(v); setEngine(""); }
 
   function exportRows(list: Vehicle[], name: string) {
     const data = list.map((r) => ({
       Make: r.make,
+      Series: r.series ?? "",
       Model: r.model,
+      Drivetrain: r.drivetrain ?? "",
+      "Ride height": r.ride_height ?? "",
+      "Engine codes": r.engine_codes.join(", "),
       "Engine size (L)": r.engine_size_l ?? "",
       "Engine code": r.engine_code ?? "",
       "Engine capacity (cc)": r.capacity_cc ?? "",
@@ -196,12 +211,19 @@ export default function VehiclesPage() {
 
         {message && <p className="text-sm font-medium text-brand-800">{message}</p>}
 
-        <section className="grid gap-3 rounded-[20px] border border-line bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
+        <section className="grid gap-3 rounded-[20px] border border-line bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5 sm:p-6">
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Make</span>
             <select value={make} onChange={(e) => pickMake(e.target.value)} className={selectCls}>
               <option value="">All makes</option>
               {makes.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Series</span>
+            <select value={series} onChange={(e) => pickSeries(e.target.value)} disabled={!make} className={selectCls}>
+              <option value="">All series</option>
+              {seriesList.map((x) => <option key={x} value={x}>{x}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1.5">
@@ -224,6 +246,11 @@ export default function VehiclesPage() {
           </label>
         </section>
 
+        {(make || series || model || engine || year) && (
+          <div className="-mt-2 flex justify-end">
+            <button type="button" onClick={() => { setMake(""); setSeries(""); setModel(""); setEngine(""); setYear(""); }} className="text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline">Clear filters</button>
+          </div>
+        )}
         {filtered.length === 0 && !loading && (
           <section className="rounded-[20px] border border-line bg-white p-6 text-center text-sm text-muted shadow-sm">No vehicles match these choices.</section>
         )}
@@ -264,7 +291,11 @@ function VehicleForm({
   const start = initial ?? { ...EMPTY, id: "", source_file: "", source_sheet: "", source_row: 0 };
   const [f, setF] = useState({
     make: start.make,
+    series: start.series ?? "",
     model: start.model,
+    drivetrain: start.drivetrain ?? "",
+    ride_height: start.ride_height ?? "",
+    engine_codes: start.engine_codes.join(", "),
     engine_size_l: start.engine_size_l == null ? "" : String(start.engine_size_l),
     engine_code: start.engine_code ?? "",
     capacity_cc: start.capacity_cc == null ? "" : String(start.capacity_cc),
@@ -286,7 +317,11 @@ function VehicleForm({
     setErr("");
     onSave({
       make: f.make.trim(),
+      series: textOrNull(f.series),
       model: f.model.trim(),
+      drivetrain: textOrNull(f.drivetrain),
+      ride_height: textOrNull(f.ride_height),
+      engine_codes: f.engine_codes.split(",").map((c) => c.trim()).filter(Boolean),
       engine_size_l: numOrNull(f.engine_size_l),
       engine_code: textOrNull(f.engine_code),
       capacity_cc: numOrNull(f.capacity_cc),
@@ -308,7 +343,11 @@ function VehicleForm({
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Make *</span><input className={input} value={f.make} onChange={set("make")} /></label>
-          <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Model *</span><input className={input} value={f.model} onChange={set("model")} /></label>
+          <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Series</span><input className={input} placeholder="e.g. CX-3" value={f.series} onChange={set("series")} /></label>
+          <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Model *</span><input className={input} placeholder="e.g. 1.5 Diesel" value={f.model} onChange={set("model")} /></label>
+          <label className="flex flex-col gap-1.5 sm:col-span-2"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Engine codes (comma separated)</span><input className={input} placeholder="e.g. S5RPTR, S5DPTS" value={f.engine_codes} onChange={set("engine_codes")} /></label>
+          <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Drivetrain</span><input className={input} placeholder="e.g. FWD 4x2" value={f.drivetrain} onChange={set("drivetrain")} /></label>
+          <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Ride height</span><input className={input} placeholder="e.g. Standard" value={f.ride_height} onChange={set("ride_height")} /></label>
           <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Engine size (L)</span><input className={input} inputMode="decimal" value={f.engine_size_l} onChange={set("engine_size_l")} /></label>
           <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Engine code</span><input className={input} value={f.engine_code} onChange={set("engine_code")} /></label>
           <label className="flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Engine capacity (cc)</span><input className={input} inputMode="numeric" value={f.capacity_cc} onChange={set("capacity_cc")} /></label>
@@ -396,9 +435,13 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
   const years = `${vehicle.year_from ?? "-"} to ${vehicle.year_to_text ?? "-"}`;
   const facts: [string, string][] = [
     ["Make", vehicle.make],
+    ["Series", vehicle.series ?? "-"],
     ["Model", vehicle.model],
     ["Engine", engineLabel(vehicle)],
+    ["Engine codes", vehicle.engine_codes.length ? vehicle.engine_codes.join(", ") : "-"],
     ["Years", years],
+    ["Drivetrain", vehicle.drivetrain ?? "-"],
+    ["Ride height", vehicle.ride_height ?? "-"],
     ["Status", vehicle.status ?? "-"],
   ];
   return (
@@ -411,7 +454,7 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
           </div>
           <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition duration-200 hover:bg-brand-100"><Pencil size={14} aria-hidden /> Edit vehicle</button>
         </div>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {facts.map(([k, v]) => (
             <div key={k} className="rounded-2xl bg-brand-50 px-4 py-3">
               <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{k}</dt>
