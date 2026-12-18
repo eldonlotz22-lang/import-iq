@@ -2,10 +2,17 @@ import Link from "next/link";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
 
+// Official brand marks (Simple Icons, CC0), drawn solid white.
+const BRAND = {
+  facebook: "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z",
+  youtube: "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
+  whatsapp: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z",
+};
+
 // Small, plain white contact icons. Glyphs are solid white; knocked-out detail uses the brand blue.
 const KNOCK = "#0b355e";
 
-function MiniIcon({ label, href, children }: { label: string; href?: string; children: React.ReactNode }) {
+function MiniIcon({ label, href, children, brand = false }: { label: string; href?: string; children: React.ReactNode; brand?: boolean }) {
   const svg = (
     <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="white" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {children}
@@ -76,17 +83,14 @@ export default function Home() {
             <line x1="2" y1="8" x2="22" y2="8" />
             <line x1="2" y1="16" x2="22" y2="16" />
           </MiniIcon>
-          <MiniIcon label="Facebook">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M13.2 18.5v-5.6h1.9l.3-2.3h-2.2V9.2c0-.7.2-1.1 1.1-1.1h1.2V6.1c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.7H9.6v2.3h1.9v5.6z" />
+          <MiniIcon label="Facebook" brand>
+            <path d={BRAND.facebook} stroke="none" fill="white" />
           </MiniIcon>
-          <MiniIcon label="YouTube">
-            <rect x="1.5" y="4.5" width="21" height="15" rx="4.5" />
-            <polygon points="9.5,8.5 16,12 9.5,15.5" />
+          <MiniIcon label="YouTube" brand>
+            <path d={BRAND.youtube} stroke="none" fill="white" />
           </MiniIcon>
-          <MiniIcon label="WhatsApp">
-            <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2z" />
-            <path d="M8.6 7.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.6c.2-.2.4-.2.6-.1l1.8.8c.3.1.4.3.4.6v.5c0 .4-.1.6-.5.8-.6.4-1.3.6-2.2.3-2.3-.8-4-2.5-4.8-4.8-.3-.9-.1-1.6.2-2.1z" />
+          <MiniIcon label="WhatsApp" brand>
+            <path d={BRAND.whatsapp} stroke="none" fill="white" />
           </MiniIcon>
           <MiniIcon label="Email eldon@capeparts.com" href="mailto:eldon@capeparts.com?subject=Import%20IQ">
             <rect x="1.5" y="4.5" width="21" height="15" rx="2.5" />
