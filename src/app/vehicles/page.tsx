@@ -3,6 +3,7 @@
 import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Plus as PlusIcon, Trash2 as TrashIcon } from "lucide-react";
 import { House, Pencil, Plus, Download, Trash2, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -224,47 +225,17 @@ export default function VehiclesPage() {
           </label>
         </section>
 
-        <section className="overflow-hidden rounded-[20px] border border-line bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{filtered.length} match(es){filtered.length > SHOW_LIMIT ? `, showing first ${SHOW_LIMIT}` : ""}</p>
-            {(make || model || engine || year) && (
-              <button type="button" onClick={() => { setMake(""); setModel(""); setEngine(""); setYear(""); }} className="text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline">Clear filters</button>
-            )}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-sm">
-              <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-4 py-2">Make</th>
-                  <th className="px-4 py-2">Model</th>
-                  <th className="px-4 py-2">Engine</th>
-                  <th className="px-4 py-2">Years</th>
-                  <th className="px-4 py-2">Status</th>
-                  <th className="px-4 py-2">Notes</th>
-                  <th className="px-4 py-2"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.slice(0, SHOW_LIMIT).map((r) => (
-                  <tr key={r.id} className="border-t border-line align-top">
-                    <td className="px-4 py-2 font-semibold">{r.make}</td>
-                    <td className="px-4 py-2">{r.model}</td>
-                    <td className="px-4 py-2">{engineLabel(r)}</td>
-                    <td className="px-4 py-2">{r.year_from ?? "-"} – {r.year_to_text ?? "-"}</td>
-                    <td className="px-4 py-2">{r.status ?? "-"}</td>
-                    <td className="px-4 py-2 text-muted">{r.check_notes ?? ""}</td>
-                    <td className="px-4 py-2 text-right">
-                      <button type="button" onClick={() => setEditing(r)} className={btn}><Pencil size={14} aria-hidden /> Edit</button>
-                    </td>
-                  </tr>
-                ))}
-                {!loading && filtered.length === 0 && (
-                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">No vehicles match these choices.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        {filtered.length === 0 && !loading && (
+          <section className="rounded-[20px] border border-line bg-white p-6 text-center text-sm text-muted shadow-sm">No vehicles match these choices.</section>
+        )}
+        {filtered.length > 1 && (
+          <section className="rounded-[20px] border border-line bg-white p-6 text-center text-sm text-brand-800 shadow-sm">
+            {filtered.length} vehicles match. Pick an engine or enter a year to narrow it to one vehicle.
+          </section>
+        )}
+        {filtered.length === 1 && (
+          <VehicleDetail vehicle={filtered[0]} onEdit={() => setEditing(filtered[0])} />
+        )}
       </main>
 
       {editing && (
@@ -359,6 +330,225 @@ function VehicleForm({
           </div>
         </div>
       </form>
+    </div>
+  );
+}
+
+type Slot = { slot: string; label: string; hint?: string; noKit?: boolean };
+type Section = { title: string; items: Slot[] };
+
+const PART_SECTIONS: Section[] = [
+  {
+    title: "Brake master",
+    items: [
+      { slot: "brake_master_complete", label: "Complete" },
+      { slot: "brake_master_major", label: "Major repair kit", hint: "Piston kit with spring and boot" },
+      { slot: "brake_master_minor", label: "Minor repair kit", hint: "Seals only" },
+    ],
+  },
+  {
+    title: "Calipers",
+    items: [
+      { slot: "caliper_complete", label: "Complete caliper" },
+      { slot: "caliper_major", label: "Major kit", hint: "Piston and accessories such as clamps and seal rings" },
+      { slot: "caliper_minor", label: "Minor kit", hint: "Seals only" },
+    ],
+  },
+  {
+    title: "Wheel cylinders",
+    items: [
+      { slot: "wheel_cylinder_complete", label: "Complete" },
+      { slot: "wheel_cylinder_minor", label: "Minor kit" },
+    ],
+  },
+  {
+    title: "Clutch master",
+    items: [
+      { slot: "clutch_master_complete", label: "Complete" },
+      { slot: "clutch_master_major", label: "Major kit" },
+      { slot: "clutch_master_minor", label: "Minor kit" },
+    ],
+  },
+  {
+    title: "Clutch slave",
+    items: [
+      { slot: "clutch_slave_major", label: "Major kit" },
+      { slot: "clutch_slave_minor", label: "Minor kit" },
+    ],
+  },
+  {
+    title: "Concentric clutch slave",
+    items: [{ slot: "concentric_clutch_slave", label: "No kit for this part", noKit: true }],
+  },
+  {
+    title: "Accessories",
+    items: [
+      { slot: "accessory_spring_kit", label: "Spring kit" },
+      { slot: "accessory_anti_rattle_clip", label: "Anti-rattle clips" },
+      { slot: "accessory_adjuster", label: "Adjuster" },
+      { slot: "accessory_brake_spring_kit", label: "Brake spring kit" },
+    ],
+  },
+];
+
+type VehiclePart = { id: string; slot: string; part_number: string; description: string | null };
+
+function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => void }) {
+  const years = `${vehicle.year_from ?? "-"} to ${vehicle.year_to_text ?? "-"}`;
+  const facts: [string, string][] = [
+    ["Make", vehicle.make],
+    ["Model", vehicle.model],
+    ["Engine", engineLabel(vehicle)],
+    ["Years", years],
+    ["Status", vehicle.status ?? "-"],
+  ];
+  return (
+    <div className="flex flex-col gap-5">
+      <section className="rounded-[20px] border border-line bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Selected vehicle</p>
+            <h2 className="text-xl font-bold uppercase tracking-wide text-brand-900">{vehicle.make} {vehicle.model}</h2>
+          </div>
+          <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition duration-200 hover:bg-brand-100"><Pencil size={14} aria-hidden /> Edit vehicle</button>
+        </div>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+          {facts.map(([k, v]) => (
+            <div key={k} className="rounded-2xl bg-brand-50 px-4 py-3">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{k}</dt>
+              <dd className="mt-0.5 font-semibold text-brand-900">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {(vehicle.check_notes || vehicle.found_in) && (
+          <p className="mt-4 text-sm text-muted">{vehicle.check_notes ?? ""}{vehicle.found_in ? ` Found in: ${vehicle.found_in}` : ""}</p>
+        )}
+      </section>
+
+      <VehicleParts vehicleId={vehicle.id} />
+    </div>
+  );
+}
+
+function VehicleParts({ vehicleId }: { vehicleId: string }) {
+  const supabase = useMemo(() => createSupabaseBrowserClient(), []);
+  const [parts, setParts] = useState<(VehiclePart & { vehicle_id: string })[]>([]);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("vehicle_parts")
+      .select("id,slot,part_number,description,vehicle_id")
+      .eq("vehicle_id", vehicleId)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setMsg(`Could not load parts: ${error.message}`);
+        else setParts((data ?? []) as (VehiclePart & { vehicle_id: string })[]);
+      });
+    return () => { active = false; };
+  }, [supabase, vehicleId]);
+
+  async function addPart(slot: string, partNumber: string, description: string) {
+    const { data, error } = await supabase
+      .from("vehicle_parts")
+      .insert({ vehicle_id: vehicleId, slot, part_number: partNumber.trim(), description: description.trim() || null })
+      .select("id,slot,part_number,description,vehicle_id")
+      .single();
+    if (error) { setMsg(`Not added: ${error.message}`); return false; }
+    setParts((prev) => [...prev, data as VehiclePart & { vehicle_id: string }]);
+    setMsg("Part added.");
+    return true;
+  }
+
+  async function removePart(id: string) {
+    const { error } = await supabase.from("vehicle_parts").delete().eq("id", id);
+    if (error) { setMsg(`Not removed: ${error.message}`); return; }
+    setParts((prev) => prev.filter((p) => p.id !== id));
+    setMsg("Part removed.");
+  }
+
+  return (
+    <section className="rounded-[20px] border border-line bg-white p-5 shadow-sm sm:p-6">
+      <h3 className="text-sm font-bold uppercase tracking-wide text-brand-800">Parts for this vehicle</h3>
+      {msg && <p className="mt-2 text-sm font-medium text-brand-800">{msg}</p>}
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        {PART_SECTIONS.map((sec) => (
+          <div key={sec.title} className="rounded-2xl border border-line p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-900">{sec.title}</p>
+            <div className="mt-3 flex flex-col gap-3">
+              {sec.items.map((item) => (
+                <SlotRow
+                  key={item.slot}
+                  item={item}
+                  rows={parts.filter((p) => p.slot === item.slot)}
+                  onAdd={addPart}
+                  onRemove={removePart}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SlotRow({
+  item,
+  rows,
+  onAdd,
+  onRemove,
+}: {
+  item: Slot;
+  rows: VehiclePart[];
+  onAdd: (slot: string, partNumber: string, description: string) => Promise<boolean>;
+  onRemove: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [pn, setPn] = useState("");
+  const [desc, setDesc] = useState("");
+  const input = "rounded-xl border border-line bg-brand-50 px-3 py-2 text-sm text-brand-900 focus:border-brand-500 focus:outline-none";
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pn.trim()) return;
+    const ok = await onAdd(item.slot, pn, desc);
+    if (ok) { setPn(""); setDesc(""); setOpen(false); }
+  }
+
+  return (
+    <div>
+      <p className="text-sm font-semibold text-brand-900">{item.label}</p>
+      {item.hint && <p className="text-xs text-muted">{item.hint}</p>}
+      {item.noKit ? (
+        <p className="mt-1 text-xs font-medium text-muted">No kit is available for this part.</p>
+      ) : (
+        <>
+          {rows.length === 0 && !open && <p className="mt-1 text-xs text-muted">Not linked yet</p>}
+          {rows.map((r) => (
+            <div key={r.id} className="mt-1 flex items-start justify-between gap-2 rounded-xl bg-brand-50 px-3 py-2">
+              <div>
+                <p className="text-sm font-bold text-brand-900">{r.part_number}</p>
+                {r.description && <p className="text-xs text-muted">{r.description}</p>}
+              </div>
+              <button type="button" aria-label={`Remove ${r.part_number}`} onClick={() => onRemove(r.id)} className="rounded-full p-1.5 text-red-700 hover:bg-red-50"><TrashIcon size={14} aria-hidden /></button>
+            </div>
+          ))}
+          {open ? (
+            <form onSubmit={submit} className="mt-2 flex flex-col gap-2">
+              <input className={input} placeholder="Part number" value={pn} onChange={(e) => setPn(e.target.value)} autoFocus />
+              <input className={input} placeholder="Description (optional)" value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <div className="flex gap-2">
+                <button type="submit" className="rounded-xl bg-brand-900 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-white">Add</button>
+                <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-brand-700 px-3 py-2 text-xs font-semibold uppercase tracking-wide">Cancel</button>
+              </div>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setOpen(true)} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline"><PlusIcon size={14} aria-hidden /> Add part</button>
+          )}
+        </>
+      )}
     </div>
   );
 }
