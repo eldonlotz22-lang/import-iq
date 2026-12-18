@@ -70,6 +70,14 @@ export default function Home() {
         </nav>
 
         <footer className="mt-auto flex items-center justify-center gap-7 pb-6 pt-16">
+          <MiniIcon label="Website">
+            <g fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round">
+              <circle cx="12" cy="12" r="9.6" />
+              <ellipse cx="12" cy="12" rx="4.4" ry="9.6" />
+              <line x1="2.4" y1="8" x2="21.6" y2="8" />
+              <line x1="2.4" y1="16" x2="21.6" y2="16" />
+            </g>
+          </MiniIcon>
           <MiniIcon label="Facebook">
             <circle cx="12" cy="12" r="11" />
             <path fill={KNOCK} d="M13.2 18.5v-5.6h1.9l.3-2.3h-2.2V9.2c0-.7.2-1.1 1.1-1.1h1.2V6.1c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.7H9.6v2.3h1.9v5.6z" />
