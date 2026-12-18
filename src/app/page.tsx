@@ -2,53 +2,29 @@ import Link from "next/link";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
 
-// Each contact icon is a full white circle with the logo knocked out, so the background shows through the shape.
-function CutoutIcon({ id, cut, label, href }: { id: string; cut: React.ReactNode; label: string; href?: string }) {
+// Small, plain white contact icons. Glyphs are solid white; knocked-out detail uses the brand blue.
+const KNOCK = "#0b355e";
+
+function MiniIcon({ label, href, children }: { label: string; href?: string; children: React.ReactNode }) {
   const svg = (
-    <svg viewBox="0 0 24 24" className="h-16 w-16" aria-hidden>
-      <defs>
-        <mask id={id}>
-          <rect width="24" height="24" fill="white" />
-          {cut}
-        </mask>
-      </defs>
-      <circle cx="12" cy="12" r="12" fill="white" mask={`url(#${id})`} />
+    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="white" aria-hidden>
+      {children}
     </svg>
   );
   if (href) {
     return (
-      <a href={href} aria-label={label} title={label} className="rounded-full transition duration-200 hover:scale-105 active:scale-95">
+      <a href={href} aria-label={label} title={label} className="transition duration-200 hover:opacity-70 active:scale-95">
         {svg}
       </a>
     );
   }
   // Placeholder only: no link yet.
   return (
-    <span aria-label={`${label} (coming soon)`} title={`${label} (coming soon)`} className="rounded-full">
+    <span aria-label={`${label} (coming soon)`} title={`${label} (coming soon)`} className="opacity-90">
       {svg}
     </span>
   );
 }
-
-const FACEBOOK_CUT = <path fill="black" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3V14h2.7v8z" />;
-const YOUTUBE_CUT = (
-  <>
-    <rect x="2" y="5" width="20" height="14" rx="4" fill="black" />
-    <polygon points="10,9 15,12 10,15" fill="white" />
-  </>
-);
-const WHATSAPP_CUT = (
-  <>
-    <circle cx="12" cy="11" r="7" fill="black" />
-    <polygon points="6,16 3,21 9.5,18" fill="black" />
-  </>
-);
-const MAIL_CUT = (
-  <>
-    <rect x="3" y="6" width="18" height="12" rx="2" fill="black" />
-    <polyline points="3.5,7 12,13 20.5,7" fill="none" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
-  </>
-);
 
 export default function Home() {
   return (
@@ -83,23 +59,32 @@ export default function Home() {
               <Link
                 key={m.slug}
                 href={`/${m.slug}`}
-                className="group flex min-h-[130px] flex-col items-center justify-center gap-3 rounded-[22px] px-2 py-4 text-center text-white transition duration-200 hover:bg-white/5 active:scale-[0.98] sm:min-h-[150px]"
+                className="group flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[22px] px-2 py-4 text-center text-white transition duration-200 hover:bg-white/5 active:scale-[0.98] sm:min-h-[170px]"
               >
-                <Icon size={44} strokeWidth={1.25} aria-hidden className="transition duration-200 group-hover:opacity-80" />
-                <span className="text-xs font-bold uppercase tracking-wide sm:text-sm">{m.label}</span>
+                <Icon size={64} strokeWidth={2.25} aria-hidden className="transition duration-200 group-hover:opacity-80" />
+                <span className="text-sm font-extrabold uppercase tracking-wide sm:text-base">{m.label}</span>
                 <span className="text-[11px] font-medium uppercase tracking-wider text-brand-300">Phase {m.phase}</span>
               </Link>
             );
           })}
         </nav>
 
-        <footer className="mt-auto flex justify-center pb-6 pt-16">
-          <div className="flex items-center gap-5 rounded-[28px] bg-brand-800/70 px-7 py-5 shadow-[inset_0_2px_10px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
-            <CutoutIcon id="cut-facebook" label="Facebook" cut={FACEBOOK_CUT} />
-            <CutoutIcon id="cut-youtube" label="YouTube" cut={YOUTUBE_CUT} />
-            <CutoutIcon id="cut-whatsapp" label="WhatsApp" cut={WHATSAPP_CUT} />
-            <CutoutIcon id="cut-mail" label="Email eldon@capeparts.com" cut={MAIL_CUT} href="mailto:eldon@capeparts.com?subject=Import%20IQ" />
-          </div>
+        <footer className="mt-auto flex items-center justify-center gap-8 pb-6 pt-16">
+          <MiniIcon label="Facebook">
+            <path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3V14h2.7v8z" />
+          </MiniIcon>
+          <MiniIcon label="YouTube">
+            <rect x="2" y="5" width="20" height="14" rx="4" />
+            <polygon points="10,9 15,12 10,15" fill={KNOCK} />
+          </MiniIcon>
+          <MiniIcon label="WhatsApp">
+            <path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" />
+            <path d="M8.5 7.8c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c.6 1.2 1.6 2.2 2.9 2.9l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.4.7-.5.3-1.2.5-2 .2-2.1-.8-3.6-2.3-4.4-4.4-.3-.8-.1-1.5.2-2z" fill={KNOCK} />
+          </MiniIcon>
+          <MiniIcon label="Email eldon@capeparts.com" href="mailto:eldon@capeparts.com?subject=Import%20IQ">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <polyline points="2.5,6 12,13 21.5,6" fill="none" stroke={KNOCK} strokeWidth="1.3" strokeLinejoin="round" />
+          </MiniIcon>
         </footer>
       </main>
     </div>
