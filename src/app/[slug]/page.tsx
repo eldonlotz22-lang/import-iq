@@ -17,16 +17,10 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
     <div className="min-h-dvh bg-brand-50 text-brand-900">
       <header className="sticky top-0 z-20 border-b border-brand-800 bg-brand-900">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <span className="text-base font-bold tracking-wide text-brand-900">
+          <span className="flex items-center">
             <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-9 w-auto" />
           </span>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-brand-300 text-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-brand-900 transition duration-200 hover:bg-brand-800 active:scale-[0.98]"
-          >
-            <House size={16} strokeWidth={1.5} aria-hidden />
-            Home
-          </Link>
+          <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={1.5} aria-hidden /></Link>
         </div>
       </header>
 
