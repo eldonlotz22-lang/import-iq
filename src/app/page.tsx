@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/BrandLogo";
 import { Mail } from "lucide-react";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -9,7 +8,8 @@ function Logo({ light = false }: { light?: boolean }) {
     <span
       className={`text-lg font-bold tracking-wide ${light ? "text-white" : "text-brand-900"}`}
     >
-      <BrandLogo />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-10 w-auto" />
     </span>
   );
 }
