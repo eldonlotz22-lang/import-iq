@@ -27,7 +27,13 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard title="Reset password">
       {sent ? (
-        <p className="text-center text-brand-900">If that email has an account, a reset link is on its way.</p>
+        <div className="flex flex-col gap-4">
+          <p className="text-center text-brand-900">If that email has an account, a reset link is on its way.</p>
+          <button type="button" onClick={() => { setSent(false); }}
+            className="w-full rounded-[14px] border border-brand-700 py-3.5 text-sm font-bold uppercase tracking-wider text-brand-900 transition duration-200 hover:bg-brand-100">
+            Resend link
+          </button>
+        </div>
       ) : (
         <form className="flex flex-col gap-5" onSubmit={send}>
           <div className="flex flex-col gap-1.5">

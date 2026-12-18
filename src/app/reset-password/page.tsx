@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthCard } from "@/components/AuthCard";
@@ -11,6 +12,7 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [expired, setExpired] = useState(false);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -21,7 +23,10 @@ export default function ResetPasswordPage() {
     const supabase = createSupabaseBrowserClient(false);
     const { error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (err) return setError("This reset link has expired. Request a new one.");
+    if (err) {
+      setExpired(true);
+      return setError("This reset link has expired or was already used.");
+    }
     router.replace("/");
     router.refresh();
   }
@@ -44,6 +49,11 @@ export default function ResetPasswordPage() {
           {busy ? "Saving..." : "Save password"}
         </button>
       </form>
+      {expired && (
+        <Link href="/forgot-password" className="mt-5 block w-full rounded-[14px] border border-brand-700 py-3.5 text-center text-sm font-bold uppercase tracking-wider text-brand-900 transition duration-200 hover:bg-brand-100">
+          Send a new reset link
+        </Link>
+      )}
     </AuthCard>
   );
 }
