@@ -7,7 +7,7 @@ export function AuthCard({ title, children }: { title: string; children: React.R
       </div>
       <div className="relative z-10 mb-8 flex w-full max-w-[410px] justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-24 w-auto" />
+        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-36 w-auto sm:h-40" />
       </div>
       <main className="relative z-10 w-full max-w-[410px] rounded-[28px] bg-white px-7 py-9 shadow-[0_24px_60px_-20px_rgba(11,53,94,0.45)] sm:px-9">
         <div className="mb-7 text-center">
