@@ -1,38 +1,54 @@
 import Link from "next/link";
-import { Mail, MessageCircle } from "lucide-react";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
 
-// Brand icons are not in the icon library, so simple outline versions are drawn here.
-function FacebookIcon({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3H8v8h3.5v-8H15l.5-3h-4V7.8c0-.5.3-.8.8-.8H15z" />
+// Each contact icon is a full white circle with the logo knocked out, so the background shows through the shape.
+function CutoutIcon({ id, cut, label, href }: { id: string; cut: React.ReactNode; label: string; href?: string }) {
+  const svg = (
+    <svg viewBox="0 0 24 24" className="h-16 w-16" aria-hidden>
+      <defs>
+        <mask id={id}>
+          <rect width="24" height="24" fill="white" />
+          {cut}
+        </mask>
+      </defs>
+      <circle cx="12" cy="12" r="12" fill="white" mask={`url(#${id})`} />
     </svg>
   );
-}
-
-function YouTubeIcon({ size = 22 }: { size?: number }) {
+  if (href) {
+    return (
+      <a href={href} aria-label={label} title={label} className="rounded-full transition duration-200 hover:scale-105 active:scale-95">
+        {svg}
+      </a>
+    );
+  }
+  // Placeholder only: no link yet.
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden>
-      <rect x="2" y="5" width="20" height="14" rx="4" />
-      <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function Social({ label, children }: { label: string; children: React.ReactNode }) {
-  // Placeholder only: no link yet. Shown as a disabled icon with the name for screen readers.
-  return (
-    <span
-      aria-label={`${label} (coming soon)`}
-      title={`${label} (coming soon)`}
-      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white/80"
-    >
-      {children}
+    <span aria-label={`${label} (coming soon)`} title={`${label} (coming soon)`} className="rounded-full">
+      {svg}
     </span>
   );
 }
+
+const FACEBOOK_CUT = <path fill="black" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3V14h2.7v8z" />;
+const YOUTUBE_CUT = (
+  <>
+    <rect x="2" y="5" width="20" height="14" rx="4" fill="black" />
+    <polygon points="10,9 15,12 10,15" fill="white" />
+  </>
+);
+const WHATSAPP_CUT = (
+  <>
+    <circle cx="12" cy="11" r="7" fill="black" />
+    <polygon points="6,16 3,21 9.5,18" fill="black" />
+  </>
+);
+const MAIL_CUT = (
+  <>
+    <rect x="3" y="6" width="18" height="12" rx="2" fill="black" />
+    <polyline points="3.5,7 12,13 20.5,7" fill="none" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+  </>
+);
 
 export default function Home() {
   return (
@@ -77,20 +93,13 @@ export default function Home() {
           })}
         </nav>
 
-        <footer className="mt-auto flex flex-col items-center gap-8 pb-6 pt-16">
-          <div className="flex items-center gap-4">
-            <Social label="Facebook"><FacebookIcon /></Social>
-            <Social label="YouTube"><YouTubeIcon /></Social>
-            <Social label="WhatsApp"><MessageCircle size={22} strokeWidth={1.5} aria-hidden /></Social>
+        <footer className="mt-auto flex justify-center pb-6 pt-16">
+          <div className="flex items-center gap-5 rounded-[28px] bg-brand-800/70 px-7 py-5 shadow-[inset_0_2px_10px_rgba(0,0,0,0.35)] ring-1 ring-white/10">
+            <CutoutIcon id="cut-facebook" label="Facebook" cut={FACEBOOK_CUT} />
+            <CutoutIcon id="cut-youtube" label="YouTube" cut={YOUTUBE_CUT} />
+            <CutoutIcon id="cut-whatsapp" label="WhatsApp" cut={WHATSAPP_CUT} />
+            <CutoutIcon id="cut-mail" label="Email eldon@capeparts.com" cut={MAIL_CUT} href="mailto:eldon@capeparts.com?subject=Import%20IQ" />
           </div>
-          <a
-            href="mailto:eldon@capeparts.com?subject=Import%20IQ"
-            aria-label="Email eldon@capeparts.com"
-            title="Email eldon@capeparts.com"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-white/50 text-white transition duration-200 hover:bg-white/10 active:scale-[0.96]"
-          >
-            <Mail size={22} strokeWidth={1.5} aria-hidden />
-          </a>
         </footer>
       </main>
     </div>
