@@ -437,9 +437,9 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
     ["Make", vehicle.make],
     ["Series", vehicle.series ?? "-"],
     ["Model", vehicle.model],
+    ["Years", years],
     ["Engine", engineLabel(vehicle)],
     ["Engine codes", vehicle.engine_codes.length ? vehicle.engine_codes.join(", ") : "-"],
-    ["Years", years],
     ["Drivetrain", vehicle.drivetrain ?? "-"],
     ["Ride height", vehicle.ride_height ?? "-"],
     ["Status", vehicle.status ?? "-"],
@@ -454,14 +454,30 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
           </div>
           <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition duration-200 hover:bg-brand-100"><Pencil size={14} aria-hidden /> Edit vehicle</button>
         </div>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {facts.map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-brand-50 px-4 py-3">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{k}</dt>
-              <dd className="mt-0.5 font-semibold text-brand-900">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-800">Vehicle</p>
+            <dl className="grid grid-cols-2 gap-3">
+              {facts.slice(0, 4).map(([k, v]) => (
+                <div key={k} className="rounded-2xl bg-brand-50 px-4 py-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{k}</dt>
+                  <dd className="mt-0.5 font-semibold text-brand-900">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-800">Engine and fitment</p>
+            <dl className="grid grid-cols-2 gap-3">
+              {facts.slice(4).map(([k, v]) => (
+                <div key={k} className="rounded-2xl bg-brand-50 px-4 py-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{k}</dt>
+                  <dd className="mt-0.5 font-semibold text-brand-900">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
         {(vehicle.check_notes || vehicle.found_in) && (
           <p className="mt-4 text-sm text-muted">{vehicle.check_notes ?? ""}{vehicle.found_in ? ` Found in: ${vehicle.found_in}` : ""}</p>
         )}
