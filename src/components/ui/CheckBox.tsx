@@ -26,7 +26,7 @@ export function CheckBox({
         <svg
           viewBox="0 0 40 40"
           aria-hidden
-          className={`pointer-events-none absolute -right-2 -top-3 h-9 w-9 transition-all duration-200 ${
+          className={`pointer-events-none absolute -right-1 -top-1.5 h-6 w-6 transition-all duration-200 ${
             checked ? "scale-100 opacity-100" : "scale-75 opacity-0"
           }`}
         >
