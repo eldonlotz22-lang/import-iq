@@ -42,8 +42,8 @@ export const MODULES: Module[] = [
     summary: "Turns customer orders into Omni stock codes and quantities, with corrections and a tab-separated export.",
   },
   {
-    slug: "cross-reference",
-    label: "Cross-Reference Manager",
+    slug: "parts",
+    label: "Parts & Cross-References",
     phase: 1,
     icon: GitCompare,
     summary: "Review, approve and correct references, with source, confidence and who verified each one.",
