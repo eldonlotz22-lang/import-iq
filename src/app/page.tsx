@@ -61,7 +61,7 @@ export default function Home() {
                 href={`/${m.slug}`}
                 className="group flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[22px] px-2 py-4 text-center text-white transition duration-200 hover:bg-white/5 active:scale-[0.98] sm:min-h-[170px]"
               >
-                <Icon size={64} strokeWidth={2.5} aria-hidden className="transition duration-200 group-hover:opacity-80" />
+                <Icon size={64} strokeWidth={1.9} aria-hidden className="transition duration-200 group-hover:opacity-80" />
                 <span className="text-sm font-extrabold uppercase tracking-wide sm:text-base">{m.label}</span>
                 <span className="text-[11px] font-medium uppercase tracking-wider text-brand-300">Phase {m.phase}</span>
               </Link>
@@ -71,7 +71,7 @@ export default function Home() {
 
         <footer className="mt-auto flex items-center justify-center gap-7 pb-6 pt-16">
           <MiniIcon label="Website">
-            <g fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round">
+            <g fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
               <circle cx="12" cy="12" r="9.6" />
               <ellipse cx="12" cy="12" rx="4.4" ry="9.6" />
               <line x1="2.4" y1="8" x2="21.6" y2="8" />
