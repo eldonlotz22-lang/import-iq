@@ -12,9 +12,9 @@ const BRAND = {
 // Small, plain white contact icons. Glyphs are solid white; knocked-out detail uses the brand blue.
 const KNOCK = "#0b355e";
 
-function MiniIcon({ label, href, children, brand = false }: { label: string; href?: string; children: React.ReactNode; brand?: boolean }) {
+function MiniIcon({ label, href, children, brand = false, strokeWidth = 1.4 }: { label: string; href?: string; children: React.ReactNode; brand?: boolean; strokeWidth?: number }) {
   const svg = (
-    <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="white" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="white" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {children}
     </svg>
   );
@@ -77,12 +77,6 @@ export default function Home() {
         </nav>
 
         <footer className="mt-auto flex items-center justify-center gap-7 pb-6 pt-16">
-          <MiniIcon label="Website">
-            <circle cx="12" cy="12" r="10" />
-            <ellipse cx="12" cy="12" rx="4.2" ry="10" />
-            <line x1="2" y1="8" x2="22" y2="8" />
-            <line x1="2" y1="16" x2="22" y2="16" />
-          </MiniIcon>
           <MiniIcon label="Facebook" brand>
             <path d={BRAND.facebook} stroke="none" fill="white" />
           </MiniIcon>
@@ -92,7 +86,7 @@ export default function Home() {
           <MiniIcon label="WhatsApp" brand>
             <path d={BRAND.whatsapp} stroke="none" fill="white" />
           </MiniIcon>
-          <MiniIcon label="Email eldon@capeparts.com" href="mailto:eldon@capeparts.com?subject=Import%20IQ">
+          <MiniIcon label="Email eldon@capeparts.com" href="mailto:eldon@capeparts.com?subject=Import%20IQ" strokeWidth={2.2}>
             <rect x="1.5" y="4.5" width="21" height="15" rx="2.5" />
             <polyline points="2.5,6 12,13.2 21.5,6" />
           </MiniIcon>
