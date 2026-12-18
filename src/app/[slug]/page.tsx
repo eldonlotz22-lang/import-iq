@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/BrandLogo";
 import { notFound } from "next/navigation";
 import { House } from "lucide-react";
 import { MODULES, findModule } from "@/lib/modules";
@@ -16,14 +15,14 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
-      <header className="sticky top-0 z-20 border-b border-line bg-white">
+      <header className="sticky top-0 z-20 border-b border-brand-800 bg-brand-900">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <span className="text-base font-bold tracking-wide text-brand-900">
-            <BrandLogo />
+            <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-9 w-auto" />
           </span>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-brand-900 transition duration-200 hover:bg-brand-100 active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-xl border border-brand-300 text-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-brand-900 transition duration-200 hover:bg-brand-800 active:scale-[0.98]"
           >
             <House size={16} strokeWidth={1.5} aria-hidden />
             Home

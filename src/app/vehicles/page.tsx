@@ -1,6 +1,5 @@
 "use client";
 
-import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Plus as PlusIcon, Trash2 as TrashIcon } from "lucide-react";
@@ -174,9 +173,9 @@ export default function VehiclesPage() {
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
-      <header className="sticky top-0 z-20 border-b border-line bg-white">
+      <header className="sticky top-0 z-20 border-b border-brand-800 bg-brand-900">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <span className="text-base font-bold tracking-wide"><BrandLogo /></span>
+          <span className="text-base font-bold tracking-wide"><img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-9 w-auto" /></span>
           <Link href="/" className={btn}><House size={16} strokeWidth={1.5} aria-hidden /> Home</Link>
         </div>
       </header>
