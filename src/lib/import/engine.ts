@@ -1,6 +1,6 @@
 // Import rules shared by the Data Imports screen. Pure functions, no I/O.
 
-export type ImportKind = "stock" | "xref";
+export type ImportKind = "vehicles" | "stock" | "xref";
 
 export type Field = {
   key: string;
@@ -10,6 +10,21 @@ export type Field = {
 };
 
 export const FIELDS: Record<ImportKind, Field[]> = {
+  vehicles: [
+    { key: "make", label: "Make", required: true, aliases: ["make"] },
+    { key: "model", label: "Model", required: true, aliases: ["model"] },
+    { key: "engineSize", label: "Engine size (L)", required: false, aliases: ["engine size l", "engine size"] },
+    { key: "engineCode", label: "Engine code", required: false, aliases: ["engine code"] },
+    { key: "capacity", label: "Engine capacity (cc)", required: false, aliases: ["engine capacity cc", "engine capacity"] },
+    { key: "yearFrom", label: "Year from", required: false, aliases: ["year from"] },
+    { key: "yearTo", label: "Year to", required: false, aliases: ["year to"] },
+    { key: "status", label: "Status", required: false, aliases: ["status"] },
+    { key: "sources", label: "No. of sources", required: false, aliases: ["no of sources"] },
+    { key: "foundIn", label: "Found in", required: false, aliases: ["found in"] },
+    { key: "notes", label: "Check notes", required: false, aliases: ["check notes"] },
+    { key: "sheet", label: "Sheet", required: true, aliases: ["sheet"] },
+    { key: "row", label: "Row", required: true, aliases: ["row"] },
+  ],
   stock: [
     { key: "code", label: "Stock code", required: true, aliases: ["stock code", "code", "item code", "stock number", "stock no", "cpd stock code"] },
     { key: "description", label: "Description", required: false, aliases: ["description", "item description", "desc", "cpd description"] },
@@ -52,10 +67,15 @@ export type CheckedRow = {
 
 export type Summary = { total: number; clean: number; withWarnings: number; withErrors: number };
 
+function isNumberLike(s: string) {
+  return s !== "" && !isNaN(Number(s.replace(/,/g, "")));
+}
+
 export function validate(
   rows: string[][],
   kind: ImportKind,
   mapping: Mapping,
+  lineOf?: (index: number) => number,
 ): { checked: CheckedRow[]; summary: Summary } {
   const fields = FIELDS[kind];
   const get = (row: string[], key: string) => {
@@ -72,13 +92,22 @@ export function validate(
       if (f.required && mapping[f.key] < 0) errors.push(`No column mapped for ${f.label}`);
       else if (f.required && !values[f.key]) errors.push(`Missing ${f.label.toLowerCase()}`);
     }
-    if (kind === "stock" && values.onHand && isNaN(Number(values.onHand.replace(/,/g, "")))) {
+
+    if (kind === "vehicles") {
+      if (values.engineSize && !isNumberLike(values.engineSize)) errors.push("Engine size is not a number");
+      if (values.capacity && !isNumberLike(values.capacity)) errors.push("Engine capacity is not a number");
+      if (values.yearFrom && !/^\d{4}$/.test(values.yearFrom)) errors.push("Year from is not a four-digit year");
+      if (values.status === "Conflict") warnings.push("Conflicting sources - review before relying on it");
+      if (values.status === "Single source") warnings.push("Single source only");
+    }
+
+    if (kind === "stock" && values.onHand && !isNumberLike(values.onHand)) {
       errors.push("Quantity on hand is not a number");
     }
     if (kind === "xref" && values.cpdCode && values.customerRef && partKey(values.cpdCode) === partKey(values.customerRef)) {
       warnings.push("Customer reference and CPD code are identical");
     }
-    return { line: i + 2, values, errors, warnings };
+    return { line: lineOf ? lineOf(i) : i + 2, values, errors, warnings };
   });
 
   // Duplicate detection within the file. Duplicates are flagged, never merged or dropped.
@@ -90,7 +119,7 @@ export function validate(
       if (seen.has(k)) r.errors.push(`Duplicate stock code (also on line ${seen.get(k)})`);
       else seen.set(k, r.line);
     }
-  } else {
+  } else if (kind === "xref") {
     const byCustomer = new Map<string, CheckedRow[]>();
     for (const r of checked) {
       const k = partKey(r.values.customerRef ?? "");

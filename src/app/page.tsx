@@ -37,18 +37,6 @@ export default function Home() {
           <p className="mt-2 text-brand-300">Cape Parts Distributors</p>
         </section>
 
-        <div className="mb-8">
-          <label className="sr-only" htmlFor="universal-search">
-            Universal search
-          </label>
-          <input
-            id="universal-search"
-            disabled
-            placeholder="Search arrives once data is imported"
-            className="w-full rounded-2xl bg-white/95 px-5 py-4 text-brand-900 placeholder:text-muted disabled:cursor-not-allowed"
-          />
-        </div>
-
         <nav aria-label="Modules" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {MODULES.map((m) => {
             const Icon = m.icon;

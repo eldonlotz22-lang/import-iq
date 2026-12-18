@@ -4,7 +4,7 @@ import {
   ClipboardList,
   Clock,
   GitCompare,
-  Search,
+  Car,
   Upload,
   Wrench,
   type LucideIcon,
@@ -21,11 +21,11 @@ export type Module = {
 // Home tiles and internal pages. Each entry is a placeholder until its phase is built.
 export const MODULES: Module[] = [
   {
-    slug: "universal-search",
-    label: "Universal Search",
+    slug: "vehicles",
+    label: "Vehicles",
     phase: 1,
-    icon: Search,
-    summary: "One search box for stock codes, OEM, customer, supplier and competitor references, sizes and applications.",
+    icon: Car,
+    summary: "Pick make, model, engine and year. Add, edit and export vehicle applications.",
   },
   {
     slug: "stock-enquiry",
