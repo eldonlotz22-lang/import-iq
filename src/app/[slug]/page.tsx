@@ -20,7 +20,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
           <span className="flex items-center">
             <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-9 w-auto" />
           </span>
-          <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={1.5} aria-hidden /></Link>
+          <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
         </div>
       </header>
 
