@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
+import { DiagramsBlock } from "@/components/DiagramsBlock";
 
 // Official brand marks (Simple Icons, CC0), drawn solid white.
 const BRAND = {
@@ -165,6 +166,10 @@ export default function Home() {
             );
           })}
         </nav>
+
+        <section className="mt-10">
+          <DiagramsBlock />
+        </section>
 
         <footer className="mt-auto flex items-center justify-center gap-7 pb-6 pt-16">
           <MiniIcon label="Facebook" brand>
