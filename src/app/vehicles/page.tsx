@@ -431,6 +431,48 @@ const PART_SECTIONS: Section[] = [
 
 type VehiclePart = { id: string; slot: string; part_number: string; description: string | null };
 
+// Markers on the template picture. Each one jumps to the matching part section.
+const PICTURE_HOTSPOTS: { x: number; y: number; section: string; label: string }[] = [
+  { x: 66.4, y: 17.1, section: "sec-wheel-cylinders", label: "Brake cylinder" },
+  { x: 15.6, y: 16.3, section: "sec-calipers", label: "Brake disc" },
+];
+
+function jumpTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.add("ring-4", "ring-brand-500");
+  window.setTimeout(() => el.classList.remove("ring-4", "ring-brand-500"), 1600);
+}
+
+function VehiclePicture() {
+  return (
+    <section className="rounded-[20px] border border-line bg-white p-4 shadow-sm sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Vehicle picture</p>
+        <p className="text-xs text-muted">Template illustration. Click a marker to jump to its parts.</p>
+      </div>
+      <div className="relative mx-auto aspect-square w-full max-w-[560px] overflow-hidden rounded-2xl bg-brand-900">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/vehicle/template-car.jpg" alt="Template vehicle with parts labelled" className="h-full w-full object-contain" />
+        {PICTURE_HOTSPOTS.map((h) => (
+          <button
+            key={h.section}
+            type="button"
+            title={h.label}
+            aria-label={`${h.label}: show parts`}
+            onClick={() => jumpTo(h.section)}
+            style={{ left: `${h.x}%`, top: `${h.y}%` }}
+            className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-900 shadow-md ring-2 ring-brand-500 transition duration-200 hover:scale-110 active:scale-95"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => void }) {
   const years = `${vehicle.year_from ?? "-"} to ${vehicle.year_to_text ?? "-"}`;
   const facts: [string, string][] = [
@@ -483,7 +525,12 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
         )}
       </section>
 
-      <VehicleParts vehicleId={vehicle.id} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
+        <div className="lg:sticky lg:top-24">
+          <VehiclePicture />
+        </div>
+        <VehicleParts vehicleId={vehicle.id} />
+      </div>
     </div>
   );
 }
@@ -532,7 +579,7 @@ function VehicleParts({ vehicleId }: { vehicleId: string }) {
       {msg && <p className="mt-2 text-sm font-medium text-brand-800">{msg}</p>}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {PART_SECTIONS.map((sec) => (
-          <div key={sec.title} className="rounded-2xl border border-line p-4">
+          <div key={sec.title} id={`sec-${sec.title.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-2xl border border-line p-4 transition duration-300">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-900">{sec.title}</p>
             <div className="mt-3 flex flex-col gap-3">
               {sec.items.map((item) => (
