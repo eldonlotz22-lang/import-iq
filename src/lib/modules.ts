@@ -5,6 +5,7 @@ import {
   Clock,
   GitCompare,
   Car,
+  Image as ImageIcon,
   Upload,
   Wrench,
   type LucideIcon,
@@ -26,6 +27,13 @@ export const MODULES: Module[] = [
     phase: 1,
     icon: Car,
     summary: "Pick make, model, engine and year. Add, edit and export vehicle applications.",
+  },
+  {
+    slug: "diagrams",
+    label: "Diagrams",
+    phase: 1,
+    icon: ImageIcon,
+    summary: "Upload exploded views and diagrams. Click a thumbnail to see it full size.",
   },
   {
     slug: "stock-enquiry",

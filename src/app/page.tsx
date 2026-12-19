@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { MODULES } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
-import { DiagramsBlock } from "@/components/DiagramsBlock";
 
 // Official brand marks (Simple Icons, CC0), drawn solid white.
 const BRAND = {
@@ -49,6 +48,15 @@ function ModuleGlyph({ slug }: { slug: string }) {
   };
   let body: React.ReactNode;
   switch (slug) {
+    case "diagrams":
+      body = (
+        <>
+          <rect x="3" y="3" width="18" height="18" rx="2.5" />
+          <circle cx="8.5" cy="8.5" r="1.8" />
+          <path d="m21 15-5-5L5 21" />
+        </>
+      );
+      break;
     case "vehicles":
       body = (
         <>
@@ -165,11 +173,17 @@ export default function Home() {
               </Link>
             );
           })}
+          {Array.from({ length: Math.max(0, 12 - MODULES.length) }, (_, i) => (
+            <div
+              key={`soon-${i}`}
+              aria-label="Coming soon"
+              className="flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[22px] border border-dashed border-white/25 px-2 py-4 text-center text-white/60 sm:min-h-[170px]"
+            >
+              <span className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-white/30 text-2xl">+</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider">Coming soon</span>
+            </div>
+          ))}
         </nav>
-
-        <section className="mt-10">
-          <DiagramsBlock />
-        </section>
 
         <footer className="mt-auto flex items-center justify-center gap-7 pb-6 pt-16">
           <MiniIcon label="Facebook" brand>
