@@ -433,8 +433,11 @@ type VehiclePart = { id: string; slot: string; part_number: string; description:
 
 // Markers on the template picture. Each one jumps to the matching part section.
 const PICTURE_HOTSPOTS: { x: number; y: number; section: string; label: string }[] = [
-  { x: 66.4, y: 17.1, section: "sec-wheel-cylinders", label: "Brake cylinder" },
-  { x: 15.6, y: 16.3, section: "sec-calipers", label: "Brake disc" },
+  { x: 37, y: 56, section: "sec-brake-master", label: "Brake master" },
+  { x: 46, y: 66, section: "sec-calipers", label: "Front wheel" },
+  { x: 66, y: 55, section: "sec-wheel-cylinders", label: "Rear wheel" },
+  { x: 45, y: 49, section: "sec-clutch-master", label: "Clutch master" },
+  { x: 56, y: 61, section: "sec-clutch-slave", label: "Clutch slave" },
 ];
 
 function jumpTo(id: string) {
