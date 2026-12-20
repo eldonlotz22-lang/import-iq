@@ -432,61 +432,6 @@ const PART_SECTIONS: Section[] = [
 type VehiclePart = { id: string; slot: string; part_number: string; description: string | null };
 
 // Picture coordinates use a 1000 x 721 canvas. Anchor = point on the car, marker = clickable bubble outside it.
-const PICTURE_PARTS: { label: string; section: string; anchor: [number, number]; marker: [number, number] }[] = [
-  { label: "Brake master", section: "sec-brake-master", anchor: [440, 410], marker: [330, 70] },
-  { label: "Clutch master", section: "sec-clutch-master", anchor: [360, 440], marker: [60, 250] },
-  { label: "Clutch slave", section: "sec-clutch-slave", anchor: [250, 560], marker: [60, 640] },
-  { label: "Front wheel", section: "sec-calipers", anchor: [432, 600], marker: [300, 690] },
-  { label: "Rear wheel", section: "sec-wheel-cylinders", anchor: [795, 390], marker: [930, 560] },
-];
-
-function jumpTo(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "center" });
-  el.classList.add("ring-4", "ring-brand-500");
-  window.setTimeout(() => el.classList.remove("ring-4", "ring-brand-500"), 1600);
-}
-
-function VehiclePicture() {
-  const pct = (v: number, total: number) => `${(v / total) * 100}%`;
-  return (
-    <section className="rounded-[20px] border border-line bg-white p-4 shadow-sm sm:p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Vehicle picture</p>
-        <p className="text-xs text-muted">Template car. Click a marker to jump to its parts.</p>
-      </div>
-      <div className="relative mx-auto w-full max-w-[600px] overflow-hidden rounded-2xl bg-brand-900" style={{ aspectRatio: "1000 / 721" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/vehicle/car-clean.jpg" alt="Template car" className="absolute inset-0 h-full w-full object-cover" />
-        <svg viewBox="0 0 1000 721" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-          {PICTURE_PARTS.map((p) => (
-            <g key={p.section}>
-              <line x1={p.anchor[0]} y1={p.anchor[1]} x2={p.marker[0]} y2={p.marker[1]} stroke="white" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx={p.anchor[0]} cy={p.anchor[1]} r="6" fill="white" />
-            </g>
-          ))}
-        </svg>
-        {PICTURE_PARTS.map((p) => (
-          <button
-            key={p.section}
-            type="button"
-            onClick={() => jumpTo(p.section)}
-            aria-label={`${p.label}: show parts`}
-            style={{ left: pct(p.marker[0], 1000), top: pct(p.marker[1], 721) }}
-            className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 transition duration-200 active:scale-95"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md ring-2 ring-white/60 transition duration-200 group-hover:scale-110">
-              <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />
-            </span>
-            <span className="whitespace-nowrap rounded-md bg-brand-900/80 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{p.label}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => void }) {
   const years = `${vehicle.year_from ?? "-"} to ${vehicle.year_to_text ?? "-"}`;
   const facts: [string, string][] = [
@@ -539,12 +484,7 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
         )}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
-        <div className="lg:sticky lg:top-24">
-          <VehiclePicture />
-        </div>
-        <VehicleParts vehicleId={vehicle.id} />
-      </div>
+      <VehicleParts vehicleId={vehicle.id} />
     </div>
   );
 }
@@ -591,7 +531,7 @@ function VehicleParts({ vehicleId }: { vehicleId: string }) {
     <section className="rounded-[20px] border border-line bg-white p-5 shadow-sm sm:p-6">
       <h3 className="text-sm font-bold uppercase tracking-wide text-brand-800">Parts for this vehicle</h3>
       {msg && <p className="mt-2 text-sm font-medium text-brand-800">{msg}</p>}
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         {PART_SECTIONS.map((sec) => (
           <div key={sec.title} id={`sec-${sec.title.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-2xl border border-line p-4 transition duration-300">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-900">{sec.title}</p>
