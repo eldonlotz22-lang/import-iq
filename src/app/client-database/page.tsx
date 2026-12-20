@@ -97,7 +97,7 @@ export default function ClientDatabasePage() {
     <div className="min-h-dvh bg-brand-50 text-brand-900">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-brand-800 bg-brand-900 px-4 py-3 sm:px-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-9 w-auto" />
+        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-12 w-auto sm:h-14" />
         <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
       </header>
 

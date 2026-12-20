@@ -131,7 +131,7 @@ export default function DataImportsPage() {
     <div className="min-h-dvh bg-brand-50 text-brand-900">
       <header className="sticky top-0 z-20 border-b border-brand-800 bg-brand-900">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <span className="text-base font-bold tracking-wide"><img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-9 w-auto" /></span>
+          <span className="text-base font-bold tracking-wide"><img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-12 w-auto sm:h-14" /></span>
           <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
         </div>
       </header>
