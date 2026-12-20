@@ -34,100 +34,64 @@ function MiniIcon({ label, href, children, brand = false, strokeWidth = 1.4 }: {
 }
 
 // Vector icons for the module tiles: white outline style with isometric boxes like the Stock Enquiry icon.
-function ModuleGlyph({ slug }: { slug: string }) {
-  const cube = (cx: number, cy: number) => {
-    const t = [cx, cy - 6], ur = [cx + 5.2, cy - 3], lr = [cx + 5.2, cy + 3], b = [cx, cy + 6], ll = [cx - 5.2, cy + 3], ul = [cx - 5.2, cy - 3];
-    const pts = (...ps: number[][]) => ps.map((q) => q.join(",")).join(" ");
-    return (
-      <g>
-        <polygon points={pts(t, ur, lr, b, ll, ul)} />
-        <polyline points={pts(ul, [cx, cy], ur)} />
-        <line x1={cx} y1={cy} x2={b[0]} y2={b[1]} />
-      </g>
-    );
-  };
-  let body: React.ReactNode;
-  switch (slug) {
-    case "diagrams":
-      body = (
-        <>
-          <rect x="3" y="3" width="18" height="18" rx="2.5" />
-          <circle cx="8.5" cy="8.5" r="1.8" />
-          <path d="m21 15-5-5L5 21" />
-        </>
-      );
-      break;
-    case "vehicles":
-      body = (
-        <>
-          <path d="M3 14 5 9.2Q5.5 8 6.8 8h10.4q1.3 0 1.8 1.2L21 14v3.2q0 .8-.8.8H19a2.2 2.2 0 0 1-4.4 0H9.4A2.2 2.2 0 0 1 5 18H3.8q-.8 0-.8-.8z" />
-          <path d="M6.8 8 8.6 11.5h6.8L17.2 8" />
-          <line x1="3" y1="14" x2="21" y2="14" />
-        </>
-      );
-      break;
-    case "stock-enquiry":
-      body = (
-        <>
-          {cube(12, 7)}
-          {cube(6.5, 16)}
-          {cube(17.5, 16)}
-        </>
-      );
-      break;
-    case "order-converter":
-      body = (
-        <>
-          <rect x="4" y="4" width="16" height="18" rx="2" />
-          <rect x="8" y="2" width="8" height="4" rx="1" />
-          <path d="M8 11h8M8 15h8M8 19h4" />
-        </>
-      );
-      break;
-    case "parts":
-      body = (
-        <>
-          <rect x="3" y="3" width="8" height="8" rx="1.5" />
-          <rect x="13" y="13" width="8" height="8" rx="1.5" />
-          <path d="M11 7h3a3 3 0 0 1 3 3v3" />
-          <path d="m14.5 11.5 1.5 1.5 1.5-1.5" />
-        </>
-      );
-      break;
-    case "data-imports":
-      body = (
-        <>
-          <path d="M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" />
-          <path d="M12 3v11M7.5 7.5 12 3l4.5 4.5" />
-        </>
-      );
-      break;
-    case "backorders":
-      body = (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3.5 2" />
-        </>
-      );
-      break;
-    case "manufacturing":
-      body = (
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" />
-      );
-      break;
-    case "technical-catalogue":
-      body = (
-        <>
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" />
-          <path d="M20 17v4H6.5a2.5 2.5 0 0 1 0-5" />
-        </>
-      );
-      break;
-    default:
-      body = <circle cx="12" cy="12" r="9" />;
-  }
+const GLYPH_STROKE = { fill: "none", stroke: "white", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+function cubeGlyph(x: number, y: number) {
+  const r = 9;
+  const pts = [[x, y - r], [x + 8, y - 4.5], [x + 8, y + 4.5], [x, y + r], [x - 8, y + 4.5], [x - 8, y - 4.5]].map((p) => p.join(",")).join(" ");
   return (
-    <svg viewBox="0 0 24 24" className="h-16 w-16 transition duration-200 group-hover:opacity-80" fill="none" stroke="white" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <g>
+      <polygon points={pts} {...GLYPH_STROKE} />
+      <path d={`M${x - 8} ${y - 4.5} L${x} ${y} L${x + 8} ${y - 4.5}`} {...GLYPH_STROKE} />
+      <path d={`M${x} ${y} V${y + r}`} {...GLYPH_STROKE} />
+    </g>
+  );
+}
+
+const GLYPHS: Record<string, React.ReactNode> = {
+  stock: <>{cubeGlyph(24, 13)}{cubeGlyph(14, 33)}{cubeGlyph(34, 33)}</>,
+  vehicles: (
+    <>
+      <path d="M6 36 V24 L11 17 H30 L37 24 H42 V36" {...GLYPH_STROKE} />
+      <path d="M6 36 H7 M21 36 H27 M41 36 H42" {...GLYPH_STROKE} />
+      <path d="M7 36 A7 7 0 0 1 21 36 M27 36 A7 7 0 0 1 41 36" {...GLYPH_STROKE} />
+      <circle cx="14" cy="36" r="4" {...GLYPH_STROKE} />
+      <circle cx="34" cy="36" r="4" {...GLYPH_STROKE} />
+    </>
+  ),
+  "order-converter": (
+    <>
+      <rect x="10" y="10" width="28" height="34" rx="4" {...GLYPH_STROKE} />
+      <rect x="18" y="4" width="12" height="6" rx="2" {...GLYPH_STROKE} />
+      <path d="M17 22 H31 M17 29 H31 M17 36 H26" {...GLYPH_STROKE} />
+    </>
+  ),
+  backorders: (
+    <>
+      <circle cx="24" cy="24" r="18" {...GLYPH_STROKE} />
+      <path d="M24 14 V24 L31 29" {...GLYPH_STROKE} />
+    </>
+  ),
+  "technical-catalogue": (
+    <>
+      <path d="M24 12 Q16 8 6 10 V40 Q16 38 24 42 Q32 38 42 40 V10 Q32 8 24 12 Z" {...GLYPH_STROKE} />
+      <path d="M24 12 V42" {...GLYPH_STROKE} />
+    </>
+  ),
+  diagrams: (
+    <>
+      <rect x="5" y="8" width="38" height="32" rx="4" {...GLYPH_STROKE} />
+      <circle cx="16" cy="18" r="3.5" {...GLYPH_STROKE} />
+      <path d="M5 34 L17 24 L26 31 L32 26 L43 35" {...GLYPH_STROKE} />
+    </>
+  ),
+};
+
+function ModuleGlyph({ slug }: { slug: string }) {
+  const body = GLYPHS[slug];
+  if (!body) return null;
+  return (
+    <svg viewBox="0 0 48 48" className="h-16 w-16 transition duration-200 group-hover:opacity-80" aria-hidden>
       {body}
     </svg>
   );
@@ -160,7 +124,7 @@ export default function Home() {
         </section>
 
         <nav aria-label="Modules" className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
-          {MODULES.map((m) => {
+          {MODULES.filter((m) => m.home).map((m) => {
             return (
               <Link
                 key={m.slug}
@@ -173,7 +137,7 @@ export default function Home() {
               </Link>
             );
           })}
-          {Array.from({ length: Math.max(0, 12 - MODULES.length) }, (_, i) => (
+          {Array.from({ length: Math.max(0, 12 - MODULES.filter((m) => m.home).length) }, (_, i) => (
             <div
               key={`soon-${i}`}
               aria-label="Coming soon"

@@ -1,15 +1,4 @@
-import {
-  BookOpen,
-  Boxes,
-  ClipboardList,
-  Clock,
-  GitCompare,
-  Car,
-  Image as ImageIcon,
-  Upload,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, Boxes, Car, ClipboardList, Clock, GitCompare, Image as ImageIcon, Upload, Wrench, type LucideIcon } from "lucide-react";
 
 export type Module = {
   slug: string;
@@ -17,73 +6,31 @@ export type Module = {
   phase: 1 | 2 | 3 | 4 | 5;
   icon: LucideIcon;
   summary: string;
+  home: boolean; // shown as a tile on the dashboard
 };
 
-// Home tiles and internal pages. Each entry is a placeholder until its phase is built.
+// Dashboard tiles are the home: true entries. Other entries are pages inside a tile (e.g. STOCK holds parts, imports and recipes).
 export const MODULES: Module[] = [
-  {
-    slug: "vehicles",
-    label: "Vehicles",
-    phase: 1,
-    icon: Car,
-    summary: "Pick make, model, engine and year. Add, edit and export vehicle applications.",
-  },
-  {
-    slug: "diagrams",
-    label: "Diagrams",
-    phase: 1,
-    icon: ImageIcon,
-    summary: "Upload exploded views and diagrams. Click a thumbnail to see it full size.",
-  },
-  {
-    slug: "stock-enquiry",
-    label: "Stock Enquiry",
-    phase: 1,
-    icon: Boxes,
-    summary: "Stock on hand, reserved, available, on order, and manufacturing feasibility, with the update time shown.",
-  },
-  {
-    slug: "order-converter",
-    label: "Order Converter",
-    phase: 1,
-    icon: ClipboardList,
-    summary: "Turns customer orders into Omni stock codes and quantities, with corrections and a tab-separated export.",
-  },
-  {
-    slug: "parts",
-    label: "Parts & Cross-References",
-    phase: 1,
-    icon: GitCompare,
-    summary: "Review, approve and correct references, with source, confidence and who verified each one.",
-  },
-  {
-    slug: "data-imports",
-    label: "Data Imports",
-    phase: 1,
-    icon: Upload,
-    summary: "Upload Excel and CSV files with column mapping, validation, duplicate checks and import history.",
-  },
-  {
-    slug: "backorders",
-    label: "Backorders",
-    phase: 2,
-    icon: Clock,
-    summary: "Outstanding customer quantities, backorder age, what can be supplied today, and duplicate-order checks.",
-  },
-  {
-    slug: "manufacturing",
-    label: "Manufacturing",
-    phase: 2,
-    icon: Wrench,
-    summary: "Bills of materials, component availability and how many finished kits can be made from current stock.",
-  },
-  {
-    slug: "technical-catalogue",
-    label: "Technical Catalogue",
-    phase: 3,
-    icon: BookOpen,
-    summary: "Vehicle to cylinder to kit to seal relationships, fitment notes, diagrams and known problems.",
-  },
+  { slug: "vehicles", label: "VEHICLES", phase: 1, icon: Car, home: true,
+    summary: "Pick make, model, engine and year. Copy vehicle details and parts." },
+  { slug: "stock", label: "STOCK", phase: 1, icon: Boxes, home: true,
+    summary: "Cross-references, stock imports and recipes for manufactured parts." },
+  { slug: "order-converter", label: "CONVERTER", phase: 1, icon: ClipboardList, home: true,
+    summary: "Turns customer orders into Omni stock codes and quantities, with corrections and a tab-separated export." },
+  { slug: "backorders", label: "BACKORDERS", phase: 2, icon: Clock, home: true,
+    summary: "Outstanding customer quantities, backorder age, what can be supplied today, and duplicate-order checks." },
+  { slug: "technical-catalogue", label: "TECHNICAL CATALOGUE", phase: 3, icon: BookOpen, home: true,
+    summary: "Vehicle to cylinder to kit to seal relationships, fitment notes, diagrams and known problems." },
+  { slug: "diagrams", label: "DIAGRAMS", phase: 1, icon: ImageIcon, home: true,
+    summary: "Folders of uploaded diagrams. Click a thumbnail to see it full size." },
+  { slug: "parts", label: "Parts & Cross-References", phase: 1, icon: GitCompare, home: false,
+    summary: "Review, approve and correct references, with source and who verified each one." },
+  { slug: "data-imports", label: "Data Imports", phase: 1, icon: Upload, home: false,
+    summary: "Upload Excel and CSV files with column mapping, validation and duplicate checks." },
+  { slug: "manufacturing", label: "Recipes", phase: 2, icon: Wrench, home: false,
+    summary: "A part number that holds its recipe: the components used, their availability and how many can be made from stock." },
+  { slug: "stock-enquiry", label: "Stock Enquiry", phase: 1, icon: Boxes, home: false,
+    summary: "Stock on hand, reserved, available and on order, with the update time shown." },
 ];
 
 export function findModule(slug: string) {
