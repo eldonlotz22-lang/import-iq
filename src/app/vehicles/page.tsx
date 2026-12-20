@@ -7,6 +7,7 @@ import { House, Pencil, Plus, Trash2, X, Copy, Check } from "lucide-react";
 import { copyText, copyPartBlock } from "@/lib/copy";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { PartPopup } from "@/components/PartPopup";
+import AppHeader from "@/components/AppHeader";
 
 const NO_PART_ID = "00000000-0000-0000-0000-000000000000"; // used when a vehicle part has no parts-table row yet
 
@@ -204,12 +205,7 @@ export default function VehiclesPage() {
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
-      <header className="sticky top-0 z-20 border-b border-brand-800 bg-brand-900">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <span className="text-base font-bold tracking-wide"><img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-12 w-auto sm:h-14" /></span>
-          <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:px-8">
         <section className="rounded-[24px] bg-brand-900 p-6 text-white">

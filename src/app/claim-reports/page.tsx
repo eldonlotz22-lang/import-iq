@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { House, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import AppHeader from "@/components/AppHeader";
 
 type Client = { id: string; name: string };
 type Claim = {
@@ -99,11 +100,7 @@ export default function ClaimReportsPage() {
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-brand-800 bg-brand-900 px-4 py-3 sm:px-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-12 w-auto sm:h-14" />
-        <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
-      </header>
+      <AppHeader />
 
       <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 sm:px-8">
         <section className="rounded-[24px] bg-brand-900 p-6 text-white">

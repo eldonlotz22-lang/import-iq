@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { House, Plus, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { PartPopup } from "@/components/PartPopup";
+import AppHeader from "@/components/AppHeader";
 
 type Company = { id: string; name: string };
 type Part = { id: string; part_number: string; description: string | null; category: string | null; is_example: boolean };
@@ -97,12 +98,7 @@ export default function PartsPage() {
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
-      <header className="sticky top-0 z-20 border-b border-brand-800 bg-brand-900">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <span className="text-base font-bold tracking-wide"><img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-12 w-auto sm:h-14" /></span>
-          <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:px-8">
         <section className="rounded-[24px] bg-brand-900 p-6 text-white">

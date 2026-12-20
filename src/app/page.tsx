@@ -33,144 +33,6 @@ function MiniIcon({ label, href, children, brand = false, strokeWidth = 1.4 }: {
   );
 }
 
-// Vector icons for the module tiles: white outline style with isometric boxes like the Stock Enquiry icon.
-const TILE_COLOURS: Record<string, [string, string]> = {
-  stock: ["#2FB35A", "#0E5A22"],
-  vehicles: ["#3B9BF0", "#0A3A7A"],
-  "order-converter": ["#FF9A2E", "#C8430A"],
-  backorders: ["#F0484C", "#A00F12"],
-  "technical-catalogue": ["#A97CFF", "#3F1A86"],
-  diagrams: ["#FFD166", "#B07A0A"],
-  "stock-reordering": ["#24B8C2", "#0A5F66"],
-  "client-database": ["#1F7BE8", "#0B3FA8"],
-  parts: ["#2F6BEB", "#0B2F8A"],
-  videos: ["#C43BD0", "#5C0F6B"],
-  settings: ["#5B6573", "#2A3038"],
-  "claim-reports": ["#F2407A", "#9B0F46"],
-};
-
-const SHADE = "rgba(0,0,0,0.28)";
-
-const GLYPHS: Record<string, React.ReactNode> = {
-  parts: (
-    <>
-      <circle fill="white" cx="22" cy="26" r="16" />
-      <circle fill={SHADE} cx="22" cy="26" r="6" />
-      <g fill={SHADE}>
-        <circle cx="22" cy="16" r="1.6" />
-        <circle cx="31.5" cy="22.9" r="1.6" />
-        <circle cx="27.9" cy="34.1" r="1.6" />
-        <circle cx="16.1" cy="34.1" r="1.6" />
-        <circle cx="12.5" cy="22.9" r="1.6" />
-      </g>
-      <path fill="white" d="M32 6 L42 10 Q46 14 45 22 L40 22 Q40 16 36 14 L30 12 Z" />
-    </>
-  ),
-  videos: (
-    <>
-      <rect x="6" y="18" width="36" height="24" rx="3" fill="white" />
-      <polygon fill="white" points="4,10 44,10 46,18 2,18" />
-      <path d="M10 10 L16 18 M20 10 L26 18 M30 10 L36 18" stroke={SHADE} strokeWidth="2.5" fill="none" />
-      <polygon fill={SHADE} points="20,25 20,37 31,31" />
-    </>
-  ),
-  settings: (
-    <>
-      {Array.from({ length: 8 }, (_, i) => (
-        <rect key={i} fill="white" x="21" y="2" width="6" height="9" rx="1" transform={`rotate(${i * 45} 24 24)`} />
-      ))}
-      <circle fill="white" cx="24" cy="24" r="14" />
-      <circle fill={SHADE} cx="24" cy="24" r="5.5" />
-    </>
-  ),
-  "stock-reordering": (
-    <>
-      <path d="M4 8 H10 L16 32 H38" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <polygon fill="white" points="16,14 36,14 34,26 18,26" />
-      <circle fill="white" cx="20" cy="40" r="3.2" />
-      <circle fill="white" cx="36" cy="40" r="3.2" />
-      <path d="M30 4 A8 8 0 0 1 44 12 M44 4 V12 H36" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
-  "client-database": (
-    <>
-      <circle fill="white" cx="24" cy="15" r="6.5" />
-      <path fill="white" d="M11 42 Q11 27 24 27 Q37 27 37 42 Z" />
-      <circle fill="white" cx="10" cy="20" r="4.5" />
-      <path fill="white" d="M1 40 Q1 30 10 30 Q14 30 16 32 V40 Z" />
-      <circle fill="white" cx="38" cy="20" r="4.5" />
-      <path fill="white" d="M32 32 Q34 30 38 30 Q47 30 47 40 V40 H32 Z" />
-    </>
-  ),
-  "claim-reports": (
-    <>
-      <path fill="white" d="M8 4 H28 L36 12 V30 H8 Z" />
-      <path d="M13 16 H30 M13 22 H30 M13 28 H24" stroke={SHADE} strokeWidth="2" strokeLinecap="round" fill="none" />
-      <path fill="white" stroke={SHADE} strokeWidth="1.2" d="M30 24 L40 20 V32 Q40 41 30 46 Q20 41 20 32 V20 Z" />
-      <path d="M25 33 L29 37 L35 29" fill="none" stroke={SHADE} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
-  stock: (
-    <>
-      <polygon fill="white" points="24,2 36,9 36,24 24,31 12,24 12,9" />
-      <polygon fill="white" points="2,24 12,18 22,24 22,38 12,44 2,38" />
-      <polygon fill="white" points="26,28 36,22 46,28 46,42 36,48 26,42" />
-      <path d="M12 9 L24 16 L36 9 M24 16 V31 M2 24 L12 30 L22 24 M12 30 V44 M26 28 L36 34 L46 28 M36 34 V48" stroke={SHADE} strokeWidth="1.6" fill="none" />
-    </>
-  ),
-  vehicles: (
-    <>
-      <path fill="white" d="M3 30 Q3 25 8 25 H13 L19 16 Q20 14 23 14 H32 Q34 14 36 16 L41 23 L45 24 Q48 25 48 28 V34 Q48 36 45 36 H4 Q3 36 3 34 Z" />
-      <circle fill="white" cx="14" cy="36" r="6.5" />
-      <circle fill="white" cx="34" cy="36" r="6.5" />
-      <circle fill={SHADE} cx="14" cy="36" r="4.2" />
-      <circle fill={SHADE} cx="34" cy="36" r="4.2" />
-      <path fill={SHADE} d="M17 23 L21 18 H24 V23 Z M26 18 H31 L37 23 H26 Z" />
-    </>
-  ),
-  "order-converter": (
-    <>
-      <rect x="8" y="6" width="32" height="38" rx="4" fill="none" stroke="white" strokeWidth="2.6" />
-      <rect x="16" y="2" width="16" height="8" rx="2" fill="white" />
-      <g stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <path d="M13 18 L16 21 L21 16" />
-        <path d="M13 27 L16 30 L21 25" />
-        <path d="M13 36 L16 39 L21 34" />
-        <path d="M26 18 H36 M26 27 H36 M26 36 H36" />
-      </g>
-    </>
-  ),
-  backorders: (
-    <>
-      <circle cx="24" cy="24" r="18" fill="none" stroke="white" strokeWidth="3.6" />
-      <path d="M24 13 V24 L31 29" fill="none" stroke="white" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
-  "technical-catalogue": (
-    <>
-      <path fill="none" stroke="white" strokeWidth="2.6" strokeLinejoin="round" d="M6 12 Q17 8 24 14 Q31 8 42 12 V38 Q31 34 24 40 Q17 34 6 38 Z" />
-      <path fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" d="M11 19 Q17 17 22 21 M11 25 Q17 23 22 27 M26 21 Q31 17 37 19 M26 27 Q31 23 37 25" />
-    </>
-  ),
-  diagrams: (
-    <>
-      <rect x="4" y="4" width="40" height="40" rx="10" fill="white" />
-      <circle cx="16" cy="16" r="4.5" fill={SHADE} />
-      <path fill={SHADE} d="M4 36 Q11 29 17 33 Q22 38 27 33 Q33 26 44 33 V40 Q44 44 40 44 H8 Q4 44 4 40 Z" />
-    </>
-  ),
-};
-
-function ModuleGlyph({ slug }: { slug: string }) {
-  const body = GLYPHS[slug];
-  if (!body) return null;
-  return (
-    <svg viewBox="0 0 48 48" className="h-[64%] w-[64%] drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)] transition duration-200 group-hover:scale-105" aria-hidden>
-      {body}
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-brand-900 text-white">
@@ -203,14 +65,11 @@ export default function Home() {
               <Link
                 key={m.slug}
                 href={`/${m.slug}`}
-                className="group relative flex aspect-[1.15] flex-col items-center justify-between overflow-hidden rounded-[22px] px-3 pb-4 pt-6 text-center text-white shadow-[0_6px_18px_rgba(11,53,94,0.35)] transition duration-200 hover:brightness-110 active:scale-[0.98]"
-                style={{ background: `linear-gradient(180deg, ${TILE_COLOURS[m.slug][0]}, ${TILE_COLOURS[m.slug][1]})` }}
+                aria-label={m.label}
+                className="group block transition duration-200 hover:brightness-110 active:scale-[0.98]"
               >
-                <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[22px] bg-gradient-to-b from-white/35 to-transparent" />
-                <span className="relative flex flex-1 items-center justify-center">
-                  <ModuleGlyph slug={m.slug} />
-                </span>
-                <span className="relative text-sm font-extrabold uppercase leading-tight tracking-wide drop-shadow sm:text-base">{m.label}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons/${m.slug}.png`} alt={m.label} className="w-full h-auto" />
               </Link>
             );
           })}

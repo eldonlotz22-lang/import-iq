@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, House, Plus, Trash2, Upload, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import AppHeader from "@/components/AppHeader";
 
 type Folder = { id: string; name: string };
 type Row = { id: string; title: string; file_path: string; folder_id: string | null };
@@ -131,11 +132,7 @@ export default function DiagramsPage() {
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-brand-800 bg-brand-900 px-4 py-3 sm:px-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-12 w-auto sm:h-14" />
-        <Link href="/" aria-label="Home" className="flex items-center text-white transition duration-200 hover:opacity-80 active:scale-[0.97]"><House size={36} strokeWidth={2.2} aria-hidden /></Link>
-      </header>
+      <AppHeader />
 
       <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6 sm:px-8">
         <section className="rounded-[24px] bg-brand-900 p-6 text-white">
@@ -147,30 +144,33 @@ export default function DiagramsPage() {
         {current === null ? (
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {folders.map((f) => (
-              <div key={f.id} className="relative">
+              <div key={f.id} className="flex flex-col gap-2">
                 <button type="button" onClick={() => openFolder(f.id)} className={tile}>
                   <span aria-hidden className="absolute -top-2 left-3 h-4 w-14 rounded-t-lg bg-brand-800" />
                   <span className="truncate text-sm font-bold uppercase tracking-wide">{f.name}</span>
                   <span className="text-xs text-brand-100">{countIn(f.id)} diagram(s)</span>
                 </button>
-                <button
-                  type="button"
-                  aria-label={`Options for ${f.name}`}
-                  onClick={(e) => { e.stopPropagation(); setMenuFor(menuFor === f.id ? null : f.id); }}
-                  className="absolute right-2 top-2 rounded-full p-1.5 text-white hover:bg-white/15"
-                >
-                  <span className="flex flex-col items-center gap-[3px]" aria-hidden>
-                    <span className="h-1 w-1 rounded-full bg-white" />
-                    <span className="h-1 w-1 rounded-full bg-white" />
-                    <span className="h-1 w-1 rounded-full bg-white" />
-                  </span>
-                </button>
-                {menuFor === f.id && (
-                  <div className="absolute right-2 top-10 z-30 w-36 overflow-hidden rounded-xl border border-line bg-white text-sm shadow-lg">
-                    <button type="button" onClick={() => renameFolder(f)} className="block w-full px-4 py-2.5 text-left font-medium hover:bg-brand-100">Rename</button>
-                    <button type="button" onClick={() => deleteFolder(f)} className="block w-full px-4 py-2.5 text-left font-medium text-red-700 hover:bg-red-50">Delete</button>
-                  </div>
-                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Options for ${f.name}`}
+                    aria-expanded={menuFor === f.id}
+                    onClick={() => setMenuFor(menuFor === f.id ? null : f.id)}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-700 text-brand-800 transition duration-200 hover:bg-brand-100"
+                  >
+                    <span className="flex flex-col items-center gap-[3px]" aria-hidden>
+                      <span className="h-1 w-1 rounded-full bg-brand-800" />
+                      <span className="h-1 w-1 rounded-full bg-brand-800" />
+                      <span className="h-1 w-1 rounded-full bg-brand-800" />
+                    </span>
+                  </button>
+                  {menuFor === f.id && (
+                    <>
+                      <button type="button" onClick={() => renameFolder(f)} className="inline-flex h-8 items-center rounded-lg border border-brand-700 px-3 text-xs font-semibold uppercase tracking-wide text-brand-800 transition duration-200 hover:bg-brand-100">Edit</button>
+                      <button type="button" onClick={() => deleteFolder(f)} className="inline-flex h-8 items-center rounded-lg border border-red-700 px-3 text-xs font-semibold uppercase tracking-wide text-red-700 transition duration-200 hover:bg-red-50">Delete</button>
+                    </>
+                  )}
+                </div>
               </div>
             ))}
 
@@ -182,10 +182,12 @@ export default function DiagramsPage() {
               </button>
             )}
 
-            <button type="button" onClick={addFolder} className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-brand-800 bg-white text-brand-800 shadow-sm transition duration-200 hover:bg-brand-100 active:scale-[0.98]">
-              <Plus size={32} strokeWidth={2.2} aria-hidden />
-              <span className="text-sm font-bold uppercase tracking-wide">Add folder</span>
-            </button>
+            <div className="flex flex-col gap-2">
+              <button type="button" onClick={addFolder} className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-brand-800 bg-white text-brand-800 shadow-sm transition duration-200 hover:bg-brand-100 active:scale-[0.98]">
+                <Plus size={32} strokeWidth={2.2} aria-hidden />
+                <span className="text-sm font-bold uppercase tracking-wide">Add folder</span>
+              </button>
+            </div>
           </section>
         ) : (
           <>
@@ -231,8 +233,6 @@ export default function DiagramsPage() {
           </label>
         </section>
       </main>
-
-      {menuFor && <div className="fixed inset-0 z-10" onClick={() => setMenuFor(null)} aria-hidden />}
 
       {open && (
         <div className="fixed inset-0 z-50 flex flex-col bg-brand-900/95 p-4" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
