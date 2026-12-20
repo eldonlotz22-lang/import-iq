@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, Car, ClipboardList, Clock, GitCompare, Image as ImageIcon, Upload, Wrench, type LucideIcon } from "lucide-react";
+import { BookOpen, Boxes, Car, ClipboardList, Clock, FileText, GitCompare, Image as ImageIcon, RefreshCw, Upload, Users, Wrench, type LucideIcon } from "lucide-react";
 
 export type Module = {
   slug: string;
@@ -23,6 +23,12 @@ export const MODULES: Module[] = [
     summary: "Vehicle to cylinder to kit to seal relationships, fitment notes, diagrams and known problems." },
   { slug: "diagrams", label: "DIAGRAMS", phase: 1, icon: ImageIcon, home: true,
     summary: "Folders of uploaded diagrams. Click a thumbnail to see it full size." },
+  { slug: "stock-reordering", label: "STOCK REORDERING", phase: 2, icon: RefreshCw, home: true,
+    summary: "Suggested orders from stock levels, on-order quantities and supplier lead times." },
+  { slug: "client-database", label: "CLIENT DATABASE", phase: 2, icon: Users, home: true,
+    summary: "Customer records and their order history. Not loaded until you decide where customer data lives." },
+  { slug: "claim-reports", label: "CLAIM REPORTS", phase: 2, icon: FileText, home: true,
+    summary: "Warranty and claim reports for returned parts." },
   { slug: "parts", label: "Parts & Cross-References", phase: 1, icon: GitCompare, home: false,
     summary: "Review, approve and correct references, with source and who verified each one." },
   { slug: "data-imports", label: "Data Imports", phase: 1, icon: Upload, home: false,

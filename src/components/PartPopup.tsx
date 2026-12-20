@@ -23,6 +23,7 @@ type Stock = {
 };
 type Catalogue = { image_url: string | null; make: string; model: string; type: string | null; engine: string | null; years: string | null; size: string | null };
 type CrossRef = { reference: string; source: string | null; verified: boolean; company: string };
+type ClaimRow = { id: string; claim_number: string | null; returned_on: string; quantity: number; reason: string | null; status: string; client: string | null };
 
 const CATALOGUE_BASE = "https://www.capeparts.com";
 
@@ -50,6 +51,7 @@ export function PartPopup({ partId, partNumber, description, onClose }: { partId
   const [stock, setStock] = useState<Stock | null>(null);
   const [image, setImage] = useState<Catalogue | null>(null);
   const [refs, setRefs] = useState<CrossRef[]>([]);
+  const [claims, setClaims] = useState<ClaimRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -62,12 +64,24 @@ export function PartPopup({ partId, partNumber, description, onClose }: { partId
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const [s, cat, r] = await Promise.all([
+      const [s, cat, r, cl] = await Promise.all([
         supabase.from("stock_items").select("stock_code,description,category,bl,weight,application,fitment,notes,bp_alt_ref,oe_ref,h_alt,new_pia,global_parts,pbr,source_code").eq("stock_code", partNumber).maybeSingle(),
         supabase.from("catalogue_parts").select("image_url,make,model,type,engine,years,size").eq("part_number", partNumber).limit(1).maybeSingle(),
         supabase.from("cross_references").select("reference,source,verified,companies(name)").eq("part_id", partId),
+        supabase.from("claims").select("id,claim_number,returned_on,quantity,reason,status,clients(name)").eq("part_number", partNumber).order("returned_on", { ascending: false }),
       ]);
-      if (s.error || cat.error || r.error) setError("Could not load everything. Check you are signed in.");
+      if (s.error || cat.error || r.error || cl.error) setError("Could not load everything. Check you are signed in.");
+      setClaims(
+        ((cl.data as unknown as { id: string; claim_number: string | null; returned_on: string; quantity: number; reason: string | null; status: string; clients: { name: string } | null }[]) ?? []).map((c) => ({
+          id: c.id,
+          claim_number: c.claim_number,
+          returned_on: c.returned_on,
+          quantity: c.quantity,
+          reason: c.reason,
+          status: c.status,
+          client: c.clients?.name ?? null,
+        })),
+      );
       setStock((s.data as Stock) ?? null);
       setImage((cat.data as Catalogue) ?? null);
       setRefs(
@@ -166,6 +180,40 @@ export function PartPopup({ partId, partNumber, description, onClose }: { partId
                           <td className="px-3 py-2 text-muted">{r.company}{r.verified ? " (verified)" : ""}</td>
                           <td className="px-3 py-2 font-medium text-brand-900">{r.reference}</td>
                           <td className="px-3 py-2 text-muted">{r.source || "Manual"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section>
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-800">Claim history</h3>
+              {claims.length === 0 ? (
+                <p className="text-sm text-muted">No claims on this part.</p>
+              ) : (
+                <div className="overflow-x-auto rounded-[14px] border border-line">
+                  <table className="w-full text-sm">
+                    <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-muted">
+                      <tr>
+                        <th className="px-3 py-2">Returned</th>
+                        <th className="px-3 py-2">Claim</th>
+                        <th className="px-3 py-2">Client</th>
+                        <th className="px-3 py-2">Qty</th>
+                        <th className="px-3 py-2">Reason</th>
+                        <th className="px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {claims.map((c) => (
+                        <tr key={c.id} className="border-t border-line">
+                          <td className="px-3 py-2 text-muted">{c.returned_on}</td>
+                          <td className="px-3 py-2 font-medium text-brand-900">{c.claim_number || "-"}</td>
+                          <td className="px-3 py-2 text-muted">{c.client || "-"}</td>
+                          <td className="px-3 py-2 text-muted">{c.quantity}</td>
+                          <td className="px-3 py-2 text-muted">{c.reason || "-"}</td>
+                          <td className="px-3 py-2 font-medium capitalize text-brand-900">{c.status}</td>
                         </tr>
                       ))}
                     </tbody>
