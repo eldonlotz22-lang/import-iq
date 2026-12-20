@@ -66,10 +66,10 @@ export default function Home() {
                 key={m.slug}
                 href={`/${m.slug}`}
                 aria-label={m.label}
-                className="group block transition duration-200 hover:brightness-110 active:scale-[0.98]"
+                className="group mx-auto block w-[84%] transition duration-200 hover:brightness-110 active:scale-[0.98]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons/${m.slug}.png`} alt={m.label} className="w-full h-auto" />
+                <img src={`/icons/${m.slug}.png`} alt={m.label} className="block aspect-square w-full" />
               </Link>
             );
           })}
