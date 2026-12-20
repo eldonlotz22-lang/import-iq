@@ -200,12 +200,14 @@ export default function VehiclesPage() {
           <p className="text-xs font-medium uppercase tracking-wider text-brand-300">Phase 1</p>
           <h1 className="text-2xl font-bold uppercase tracking-wide">Vehicles</h1>
           <p className="mt-2 max-w-2xl text-sm text-brand-100">
-            Pick make, model, engine and year to see the matching vehicles. {loading ? "Loading..." : `${rows.length} vehicles on file.`}
+            Pick make, model, engine and year to see the matching vehicle.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" onClick={() => setEditing("new")} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-brand-900 transition duration-200 hover:bg-brand-100 active:scale-[0.98]"><Plus size={16} aria-hidden /> Add vehicle</button>
-            <button type="button" onClick={() => exportRows(filtered, "vehicles-filtered.xlsx")} disabled={filtered.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-brand-300 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 disabled:opacity-50"><Download size={16} aria-hidden /> Export shown ({filtered.length})</button>
+            {filtered.length === 1 && (<>
+            <button type="button" onClick={() => exportRows(filtered, "vehicles-filtered.xlsx")} className="inline-flex items-center gap-2 rounded-xl border border-brand-300 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 disabled:opacity-50"><Download size={16} aria-hidden /> Export shown ({filtered.length})</button>
             <button type="button" onClick={() => exportRows(rows, "vehicles-all.xlsx")} disabled={rows.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-brand-300 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 disabled:opacity-50"><Download size={16} aria-hidden /> Export all</button>
+            </>)}
           </div>
         </section>
 
@@ -251,14 +253,7 @@ export default function VehiclesPage() {
             <button type="button" onClick={() => { setMake(""); setSeries(""); setModel(""); setEngine(""); setYear(""); }} className="text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline">Clear filters</button>
           </div>
         )}
-        {filtered.length === 0 && !loading && (
-          <section className="rounded-[20px] border border-line bg-white p-6 text-center text-sm text-muted shadow-sm">No vehicles match these choices.</section>
-        )}
-        {filtered.length > 1 && (
-          <section className="rounded-[20px] border border-line bg-white p-6 text-center text-sm text-brand-800 shadow-sm">
-            {filtered.length} vehicles match. Pick an engine or enter a year to narrow it to one vehicle.
-          </section>
-        )}
+
         {filtered.length === 1 && (
           <VehicleDetail vehicle={filtered[0]} onEdit={() => setEditing(filtered[0])} />
         )}
