@@ -118,6 +118,31 @@ export default function VehiclesPage() {
     );
   }, [rows, applied]);
 
+  // Years that the vehicles in the current selection cover, newest first.
+  const [thisYear, setThisYear] = useState(0);
+  useEffect(() => { setThisYear(new Date().getFullYear()); }, []);
+  const yearOptions = useMemo(() => {
+    const set = new Set<number>();
+    rows
+      .filter((r) =>
+        (!make || r.make === make) &&
+        (!series || r.series === series) &&
+        (!model || r.model === model) &&
+        (!engine || engineLabel(r) === engine),
+      )
+      .forEach((r) => {
+        const from = r.year_from;
+        if (from == null) return;
+        const to = r.year_to_text && /^\d{4}$/.test(r.year_to_text.trim()) ? Number(r.year_to_text) : thisYear || from;
+        for (let y = from; y <= to; y++) set.add(y);
+      });
+    return [...set].sort((a, b) => b - a);
+  }, [rows, make, series, model, engine, thisYear]);
+
+  useEffect(() => {
+    if (year && !yearOptions.includes(Number(year))) setYear("");
+  }, [yearOptions, year]);
+
   function search() {
     setApplied({ make, series, model, engine, year });
   }
@@ -223,7 +248,10 @@ export default function VehiclesPage() {
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase tracking-wide text-brand-800">Year</span>
-            <input type="number" inputMode="numeric" min={1900} max={2100} placeholder="Any year" value={year} onChange={(e) => setYear(e.target.value)} className={selectCls} />
+            <select value={year} onChange={(e) => setYear(e.target.value)} disabled={yearOptions.length === 0} className={selectCls}>
+              <option value="">Any year</option>
+              {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
           </label>
         </section>
 
