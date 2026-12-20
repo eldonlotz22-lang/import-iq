@@ -412,11 +412,8 @@ const PART_SECTIONS: Section[] = [
     items: [
       { slot: "clutch_slave_major", label: "Major kit" },
       { slot: "clutch_slave_minor", label: "Minor kit" },
+      { slot: "concentric_clutch_slave", label: "Concentric: no kit for this part", noKit: true },
     ],
-  },
-  {
-    title: "Concentric clutch slave",
-    items: [{ slot: "concentric_clutch_slave", label: "No kit for this part", noKit: true }],
   },
   {
     title: "Accessories",
