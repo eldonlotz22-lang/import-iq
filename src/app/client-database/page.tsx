@@ -5,9 +5,34 @@ import { useEffect, useMemo, useState } from "react";
 import { House, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-type Client = { id: string; name: string; mobile: string | null; email: string | null; turnover: string | null; notes: string | null };
+type Client = {
+  id: string;
+  name: string;
+  address_line1: string | null;
+  address_line2: string | null;
+  suburb: string | null;
+  city: string | null;
+  postal_code: string | null;
+  contact_name: string | null;
+  mobile: string | null;
+  email: string | null;
+  notes: string | null;
+};
 
-const EMPTY = { name: "", mobile: "", email: "", turnover: "", notes: "" };
+const EMPTY = {
+  name: "",
+  address_line1: "",
+  address_line2: "",
+  suburb: "",
+  city: "",
+  postal_code: "",
+  contact_name: "",
+  mobile: "",
+  email: "",
+  notes: "",
+};
+
+const COLUMNS = "id,name,address_line1,address_line2,suburb,city,postal_code,contact_name,mobile,email,notes";
 
 export default function ClientDatabasePage() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
@@ -17,22 +42,29 @@ export default function ClientDatabasePage() {
   const [message, setMessage] = useState("");
 
   async function load() {
-    const { data, error } = await supabase.from("clients").select("id,name,mobile,email,turnover,notes").order("name");
+    const { data, error } = await supabase.from("clients").select(COLUMNS).order("name");
     if (error) { setMessage(`Could not load clients: ${error.message}`); return; }
     setClients((data ?? []) as Client[]);
   }
 
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const clean = (v: string) => v.trim() || null;
+
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name.trim()) { setMessage("Enter the client name."); return; }
     const { error } = await supabase.from("clients").insert({
       name: form.name.trim(),
-      mobile: form.mobile.trim() || null,
-      email: form.email.trim() || null,
-      turnover: form.turnover.trim() || null,
-      notes: form.notes.trim() || null,
+      address_line1: clean(form.address_line1),
+      address_line2: clean(form.address_line2),
+      suburb: clean(form.suburb),
+      city: clean(form.city),
+      postal_code: clean(form.postal_code),
+      contact_name: clean(form.contact_name),
+      mobile: clean(form.mobile),
+      email: clean(form.email),
+      notes: clean(form.notes),
     });
     if (error) { setMessage(`Not saved: ${error.message}`); return; }
     setForm(EMPTY);
@@ -49,9 +81,17 @@ export default function ClientDatabasePage() {
   }
 
   const q = query.trim().toLowerCase();
-  const shown = q ? clients.filter((c) => [c.name, c.mobile, c.email].some((v) => (v ?? "").toLowerCase().includes(q))) : clients;
+  const shown = q
+    ? clients.filter((c) => [c.name, c.contact_name, c.mobile, c.email, c.city].some((v) => (v ?? "").toLowerCase().includes(q)))
+    : clients;
   const input = "w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-brand-900 outline-none focus:border-brand-500";
   const label = "text-xs font-semibold uppercase tracking-wide text-brand-800";
+  const field = (key: keyof typeof EMPTY, text: string, span = "") => (
+    <label className={`flex flex-col gap-1.5 ${span}`}>
+      <span className={label}>{text}</span>
+      <input className={input} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+    </label>
+  );
 
   return (
     <div className="min-h-dvh bg-brand-50 text-brand-900">
@@ -68,19 +108,9 @@ export default function ClientDatabasePage() {
           {message && <p className="mt-2 text-sm font-medium text-brand-100">{message}</p>}
         </section>
 
-        <form onSubmit={add} className="grid gap-4 rounded-[20px] border border-line bg-white p-5 shadow-sm sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5"><span className={label}>Name</span><input className={input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-          <label className="flex flex-col gap-1.5"><span className={label}>Mobile</span><input className={input} value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></label>
-          <label className="flex flex-col gap-1.5"><span className={label}>Email</span><input className={input} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-          <label className="flex flex-col gap-1.5"><span className={label}>Turnover</span><input className={input} value={form.turnover} onChange={(e) => setForm({ ...form, turnover: e.target.value })} /></label>
-          <label className="flex flex-col gap-1.5 sm:col-span-2"><span className={label}>Notes</span><input className={input} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
-          <div className="sm:col-span-2">
-            <button type="submit" className="rounded-xl bg-brand-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.98]">Save client</button>
-          </div>
-        </form>
-
         <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5 shadow-sm">
-          <input className={input} placeholder="Search name, mobile or email" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <h2 className="text-sm font-bold uppercase tracking-wide text-brand-800">Clients</h2>
+          <input className={input} placeholder="Search name, contact, email, mobile or city" value={query} onChange={(e) => setQuery(e.target.value)} />
           {shown.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">{clients.length === 0 ? "No clients yet." : "No clients match."}</p>
           ) : (
@@ -88,10 +118,11 @@ export default function ClientDatabasePage() {
               <table className="w-full text-sm">
                 <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-muted">
                   <tr>
-                    <th className="px-3 py-2">Name</th>
+                    <th className="px-3 py-2">Client</th>
+                    <th className="px-3 py-2">Contact</th>
                     <th className="px-3 py-2">Mobile</th>
                     <th className="px-3 py-2">Email</th>
-                    <th className="px-3 py-2">Turnover</th>
+                    <th className="px-3 py-2">City</th>
                     <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
@@ -99,9 +130,10 @@ export default function ClientDatabasePage() {
                   {shown.map((c) => (
                     <tr key={c.id} className="border-t border-line">
                       <td className="px-3 py-2 font-medium text-brand-900">{c.name}</td>
+                      <td className="px-3 py-2 text-muted">{c.contact_name || "-"}</td>
                       <td className="px-3 py-2 text-muted">{c.mobile || "-"}</td>
                       <td className="px-3 py-2 text-muted">{c.email || "-"}</td>
-                      <td className="px-3 py-2 text-muted">{c.turnover || "-"}</td>
+                      <td className="px-3 py-2 text-muted">{c.city || "-"}</td>
                       <td className="px-3 py-2 text-right">
                         <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.name}`} className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"><Trash2 size={16} aria-hidden /></button>
                       </td>
@@ -111,6 +143,27 @@ export default function ClientDatabasePage() {
               </table>
             </div>
           )}
+        </section>
+
+        <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-brand-800">Add client</h2>
+          <form onSubmit={add} className="grid gap-4 sm:grid-cols-2">
+            {field("name", "Client name", "sm:col-span-2")}
+            {field("address_line1", "Address line 1", "sm:col-span-2")}
+            {field("address_line2", "Address line 2", "sm:col-span-2")}
+            {field("suburb", "Suburb")}
+            {field("city", "City")}
+            {field("postal_code", "Postal code")}
+            <div className="hidden sm:block" aria-hidden />
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-800 sm:col-span-2">Contact</p>
+            {field("contact_name", "Contact name", "sm:col-span-2")}
+            {field("mobile", "Mobile")}
+            {field("email", "Email")}
+            {field("notes", "Notes", "sm:col-span-2")}
+            <div className="sm:col-span-2">
+              <button type="submit" className="rounded-xl bg-brand-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.98]">Save client</button>
+            </div>
+          </form>
         </section>
       </main>
     </div>
