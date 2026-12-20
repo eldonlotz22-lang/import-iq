@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Plus as PlusIcon, Trash2 as TrashIcon } from "lucide-react";
-import { House, Pencil, Plus, Download, Trash2, X } from "lucide-react";
-import * as XLSX from "xlsx";
+import { House, Pencil, Plus, Trash2, X, Copy, Check } from "lucide-react";
+import { copyText, copyPartBlock } from "@/lib/copy";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type Vehicle = {
@@ -121,33 +121,6 @@ export default function VehiclesPage() {
   function pickSeries(v: string) { setSeries(v); setModel(""); setEngine(""); }
   function pickModel(v: string) { setModel(v); setEngine(""); }
 
-  function exportRows(list: Vehicle[], name: string) {
-    const data = list.map((r) => ({
-      Make: r.make,
-      Series: r.series ?? "",
-      Model: r.model,
-      Drivetrain: r.drivetrain ?? "",
-      "Ride height": r.ride_height ?? "",
-      "Engine codes": r.engine_codes.join(", "),
-      "Engine size (L)": r.engine_size_l ?? "",
-      "Engine code": r.engine_code ?? "",
-      "Engine capacity (cc)": r.capacity_cc ?? "",
-      "Year from": r.year_from ?? "",
-      "Year to": r.year_to_text ?? "",
-      Status: r.status ?? "",
-      "No. of sources": r.sources_count ?? "",
-      "Found in": r.found_in ?? "",
-      "Check notes": r.check_notes ?? "",
-      "Source file": r.source_file,
-      Sheet: r.source_sheet,
-      Row: r.source_row,
-    }));
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Vehicles");
-    XLSX.writeFile(wb, name);
-  }
-
   async function save(form: Omit<Vehicle, "id" | "source_file" | "source_sheet" | "source_row">) {
     if (!editing) return;
     if (editing === "new") {
@@ -204,10 +177,6 @@ export default function VehiclesPage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" onClick={() => setEditing("new")} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-brand-900 transition duration-200 hover:bg-brand-100 active:scale-[0.98]"><Plus size={16} aria-hidden /> Add vehicle</button>
-            {filtered.length === 1 && (<>
-            <button type="button" onClick={() => exportRows(filtered, "vehicles-filtered.xlsx")} className="inline-flex items-center gap-2 rounded-xl border border-brand-300 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 disabled:opacity-50"><Download size={16} aria-hidden /> Export shown ({filtered.length})</button>
-            <button type="button" onClick={() => exportRows(rows, "vehicles-all.xlsx")} disabled={rows.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-brand-300 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 disabled:opacity-50"><Download size={16} aria-hidden /> Export all</button>
-            </>)}
           </div>
         </section>
 
@@ -445,7 +414,10 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">Selected vehicle</p>
             <h2 className="text-xl font-bold uppercase tracking-wide text-brand-900">{vehicle.make} {vehicle.model}</h2>
           </div>
+          <div className="flex gap-2">
+          <CopyVehicleButton vehicle={vehicle} />
           <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition duration-200 hover:bg-brand-100"><Pencil size={14} aria-hidden /> Edit vehicle</button>
+          </div>
         </div>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div>
@@ -476,12 +448,12 @@ function VehicleDetail({ vehicle, onEdit }: { vehicle: Vehicle; onEdit: () => vo
         )}
       </section>
 
-      <VehicleParts vehicleId={vehicle.id} />
+      <VehicleParts vehicleId={vehicle.id} vehicleLabel={vehicleLine(vehicle)} />
     </div>
   );
 }
 
-function VehicleParts({ vehicleId }: { vehicleId: string }) {
+function VehicleParts({ vehicleId, vehicleLabel }: { vehicleId: string; vehicleLabel: string }) {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
   const [parts, setParts] = useState<(VehiclePart & { vehicle_id: string })[]>([]);
   const [msg, setMsg] = useState("");
@@ -532,6 +504,7 @@ function VehicleParts({ vehicleId }: { vehicleId: string }) {
                 <SlotRow
                   key={item.slot}
                   item={item}
+                  vehicleLabel={vehicleLabel}
                   rows={parts.filter((p) => p.slot === item.slot)}
                   onAdd={addPart}
                   onRemove={removePart}
@@ -548,11 +521,13 @@ function VehicleParts({ vehicleId }: { vehicleId: string }) {
 function SlotRow({
   item,
   rows,
+  vehicleLabel,
   onAdd,
   onRemove,
 }: {
   item: Slot;
   rows: VehiclePart[];
+  vehicleLabel: string;
   onAdd: (slot: string, partNumber: string, description: string) => Promise<boolean>;
   onRemove: (id: string) => void;
 }) {
@@ -583,7 +558,10 @@ function SlotRow({
                 <p className="text-sm font-bold text-brand-900">{r.part_number}</p>
                 {r.description && <p className="text-xs text-muted">{r.description}</p>}
               </div>
-              <button type="button" aria-label={`Remove ${r.part_number}`} onClick={() => onRemove(r.id)} className="rounded-full p-1.5 text-red-700 hover:bg-red-50"><TrashIcon size={14} aria-hidden /></button>
+              <div className="flex shrink-0 gap-1">
+                <CopyPartButton part={r} slotLabel={item.label} vehicleLabel={vehicleLabel} />
+                <button type="button" aria-label={`Remove ${r.part_number}`} onClick={() => onRemove(r.id)} className="rounded-full p-1.5 text-red-700 hover:bg-red-50"><TrashIcon size={14} aria-hidden /></button>
+              </div>
             </div>
           ))}
           {open ? (
@@ -601,5 +579,76 @@ function SlotRow({
         </>
       )}
     </div>
+  );
+}
+
+function vehicleLine(v: Vehicle) {
+  return [v.make, v.series, v.model, engineLabel(v), v.year_from ? `${v.year_from}-${v.year_to_text ?? ""}` : ""]
+    .filter(Boolean)
+    .join(" | ");
+}
+
+function useCopied() {
+  const [copied, setCopied] = useState("");
+  function flash(message: string) {
+    setCopied(message);
+    window.setTimeout(() => setCopied(""), 2000);
+  }
+  return { copied, flash };
+}
+
+function CopyVehicleButton({ vehicle }: { vehicle: Vehicle }) {
+  const { copied, flash } = useCopied();
+  async function copy() {
+    const lines = [
+      `Make: ${vehicle.make}`,
+      `Series: ${vehicle.series ?? "-"}`,
+      `Model: ${vehicle.model}`,
+      `Years: ${vehicle.year_from ?? "-"} to ${vehicle.year_to_text ?? "-"}`,
+      `Engine: ${engineLabel(vehicle)}`,
+      `Engine codes: ${vehicle.engine_codes.length ? vehicle.engine_codes.join(", ") : "-"}`,
+      `Drivetrain: ${vehicle.drivetrain ?? "-"}`,
+      `Ride height: ${vehicle.ride_height ?? "-"}`,
+    ];
+    flash((await copyText(lines.join("\n"))) ? "Vehicle copied" : "Could not copy");
+  }
+  return (
+    <button type="button" onClick={copy} className="inline-flex items-center gap-2 rounded-xl border border-brand-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition duration-200 hover:bg-brand-100">
+      {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+      {copied || "Copy vehicle"}
+    </button>
+  );
+}
+
+function CopyPartButton({ part, slotLabel, vehicleLabel }: { part: VehiclePart; slotLabel: string; vehicleLabel: string }) {
+  const supabase = useMemo(() => createSupabaseBrowserClient(), []);
+  const { copied, flash } = useCopied();
+  async function copy() {
+    const text = [
+      `Part number: ${part.part_number}`,
+      part.description ? `Description: ${part.description}` : "",
+      `Type: ${slotLabel}`,
+      `Vehicle: ${vehicleLabel}`,
+    ].filter(Boolean).join("\n");
+    const { data } = await supabase
+      .from("catalogue_parts")
+      .select("image_url")
+      .eq("part_number", part.part_number)
+      .limit(1)
+      .maybeSingle();
+    const raw = (data as { image_url: string | null } | null)?.image_url ?? null;
+    const imageUrl = raw ? (raw.startsWith("http") ? raw : "https://www.capeparts.com" + raw) : null;
+    const result = await copyPartBlock(text, imageUrl);
+    flash(
+      result === "image" ? "Copied with picture" :
+      result === "text" ? (imageUrl ? "Copied text (picture blocked)" : "Copied") :
+      "Could not copy",
+    );
+  }
+  return (
+    <button type="button" onClick={copy} aria-label={`Copy ${part.part_number}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 transition duration-200 hover:bg-brand-100">
+      {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+      <span className="hidden sm:inline">{copied ? "" : "Copy"}</span>
+    </button>
   );
 }
