@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MODULES } from "@/lib/modules";
+import { homeModules } from "@/lib/modules";
 import { SignOutButton } from "@/components/SignOutButton";
 
 // Official brand marks (Simple Icons, CC0), drawn solid white.
@@ -42,13 +42,47 @@ const TILE_COLOURS: Record<string, [string, string]> = {
   "technical-catalogue": ["#A97CFF", "#3F1A86"],
   diagrams: ["#FFD166", "#B07A0A"],
   "stock-reordering": ["#24B8C2", "#0A5F66"],
-  "client-database": ["#3A6FF0", "#14329A"],
+  "client-database": ["#1F7BE8", "#0B3FA8"],
+  parts: ["#2F6BEB", "#0B2F8A"],
+  videos: ["#C43BD0", "#5C0F6B"],
+  settings: ["#5B6573", "#2A3038"],
   "claim-reports": ["#F2407A", "#9B0F46"],
 };
 
 const SHADE = "rgba(0,0,0,0.28)";
 
 const GLYPHS: Record<string, React.ReactNode> = {
+  parts: (
+    <>
+      <circle fill="white" cx="22" cy="26" r="16" />
+      <circle fill={SHADE} cx="22" cy="26" r="6" />
+      <g fill={SHADE}>
+        <circle cx="22" cy="16" r="1.6" />
+        <circle cx="31.5" cy="22.9" r="1.6" />
+        <circle cx="27.9" cy="34.1" r="1.6" />
+        <circle cx="16.1" cy="34.1" r="1.6" />
+        <circle cx="12.5" cy="22.9" r="1.6" />
+      </g>
+      <path fill="white" d="M32 6 L42 10 Q46 14 45 22 L40 22 Q40 16 36 14 L30 12 Z" />
+    </>
+  ),
+  videos: (
+    <>
+      <rect x="6" y="18" width="36" height="24" rx="3" fill="white" />
+      <polygon fill="white" points="4,10 44,10 46,18 2,18" />
+      <path d="M10 10 L16 18 M20 10 L26 18 M30 10 L36 18" stroke={SHADE} strokeWidth="2.5" fill="none" />
+      <polygon fill={SHADE} points="20,25 20,37 31,31" />
+    </>
+  ),
+  settings: (
+    <>
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} fill="white" x="21" y="2" width="6" height="9" rx="1" transform={`rotate(${i * 45} 24 24)`} />
+      ))}
+      <circle fill="white" cx="24" cy="24" r="14" />
+      <circle fill={SHADE} cx="24" cy="24" r="5.5" />
+    </>
+  ),
   "stock-reordering": (
     <>
       <path d="M4 8 H10 L16 32 H38" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -164,7 +198,7 @@ export default function Home() {
         </section>
 
         <nav aria-label="Modules" className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
-          {MODULES.filter((m) => m.home).map((m) => {
+          {homeModules().map((m) => {
             return (
               <Link
                 key={m.slug}
@@ -180,7 +214,7 @@ export default function Home() {
               </Link>
             );
           })}
-          {Array.from({ length: Math.max(0, 12 - MODULES.filter((m) => m.home).length) }, (_, i) => (
+          {Array.from({ length: Math.max(0, 12 - homeModules().length) }, (_, i) => (
             <div
               key={`soon-${i}`}
               aria-label="Coming soon"
