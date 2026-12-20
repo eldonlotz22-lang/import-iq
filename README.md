@@ -1,4 +1,4 @@
-# Import IQ
+# Coastal Components
 
 Automotive parts intelligence and operations platform for hydraulic component distributors.
 
