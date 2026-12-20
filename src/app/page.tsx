@@ -144,7 +144,7 @@ export default function Home() {
 
       <header className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-10 w-auto" />
+        <img src="/brand/coastal-components-logo-white.png" alt="Coastal Components" className="h-16 w-auto sm:h-20" />
         <div className="flex items-center gap-3">
           <span className="hidden rounded-full border border-brand-300/60 px-3 py-1 text-xs font-medium uppercase tracking-wider text-brand-100 sm:inline">
             Prototype
