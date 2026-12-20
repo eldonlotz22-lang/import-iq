@@ -19,6 +19,7 @@ type Stock = {
   new_pia: string | null;
   global_parts: string | null;
   pbr: string | null;
+  source_code: string | null;
 };
 type Catalogue = { image_url: string | null; make: string; model: string; type: string | null; engine: string | null; years: string | null; size: string | null };
 type CrossRef = { reference: string; source: string | null; verified: boolean; company: string };
@@ -41,6 +42,7 @@ const STOCK_REFS: { key: keyof Stock; label: string }[] = [
   { key: "new_pia", label: "New PIA" },
   { key: "global_parts", label: "Global parts" },
   { key: "pbr", label: "PBR" },
+  { key: "source_code", label: "Source code" },
 ];
 
 export function PartPopup({ partId, partNumber, description, onClose }: { partId: string; partNumber: string; description: string | null; onClose: () => void }) {
@@ -61,7 +63,7 @@ export function PartPopup({ partId, partNumber, description, onClose }: { partId
     (async () => {
       setLoading(true);
       const [s, cat, r] = await Promise.all([
-        supabase.from("stock_items").select("stock_code,description,category,bl,weight,application,fitment,notes,bp_alt_ref,oe_ref,h_alt,new_pia,global_parts,pbr").eq("stock_code", partNumber).maybeSingle(),
+        supabase.from("stock_items").select("stock_code,description,category,bl,weight,application,fitment,notes,bp_alt_ref,oe_ref,h_alt,new_pia,global_parts,pbr,source_code").eq("stock_code", partNumber).maybeSingle(),
         supabase.from("catalogue_parts").select("image_url,make,model,type,engine,years,size").eq("part_number", partNumber).limit(1).maybeSingle(),
         supabase.from("cross_references").select("reference,source,verified,companies(name)").eq("part_id", partId),
       ]);
