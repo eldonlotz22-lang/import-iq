@@ -6,6 +6,9 @@ import { Plus as PlusIcon, Trash2 as TrashIcon } from "lucide-react";
 import { House, Pencil, Plus, Trash2, X, Copy, Check } from "lucide-react";
 import { copyText, copyPartBlock } from "@/lib/copy";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { PartPopup } from "@/components/PartPopup";
+
+const NO_PART_ID = "00000000-0000-0000-0000-000000000000"; // used when a vehicle part has no parts-table row yet
 
 type Vehicle = {
   id: string;
@@ -72,6 +75,7 @@ export default function VehiclesPage() {
   const [year, setYear] = useState("");
   const [applied, setApplied] = useState({ make: "", series: "", model: "", engine: "", year: "" });
   const [editing, setEditing] = useState<Vehicle | "new" | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
 
   async function loadAll() {
     setLoading(true);
@@ -118,6 +122,8 @@ export default function VehiclesPage() {
     );
   }, [rows, applied]);
 
+  const chosen = filtered.length === 1 ? filtered[0] : filtered.find((v) => v.id === picked) ?? null;
+
   // Years that the vehicles in the current selection cover, newest first.
   const [thisYear, setThisYear] = useState(0);
   useEffect(() => { setThisYear(new Date().getFullYear()); }, []);
@@ -144,10 +150,12 @@ export default function VehiclesPage() {
   }, [yearOptions, year]);
 
   function search() {
+    setPicked(null);
     setApplied({ make, series, model, engine, year });
   }
 
   function clearFilters() {
+    setPicked(null);
     setMake(""); setSeries(""); setModel(""); setEngine(""); setYear("");
     setApplied({ make: "", series: "", model: "", engine: "", year: "" });
   }
@@ -262,8 +270,38 @@ export default function VehiclesPage() {
           <button type="button" onClick={search} className="rounded-xl bg-brand-900 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.97]">Search</button>
         </div>
 
-        {filtered.length === 1 && (
-          <VehicleDetail vehicle={filtered[0]} onEdit={() => setEditing(filtered[0])} />
+        {chosen ? (
+          <>
+            {filtered.length > 1 && (
+              <button type="button" onClick={() => setPicked(null)} className="self-start text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline">Back to options</button>
+            )}
+            <VehicleDetail vehicle={chosen} onEdit={() => setEditing(chosen)} />
+          </>
+        ) : filtered.length > 1 && (
+          <section className="overflow-x-auto rounded-[20px] border border-line bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-4 py-2">Make</th>
+                  <th className="px-4 py-2">Series</th>
+                  <th className="px-4 py-2">Model</th>
+                  <th className="px-4 py-2">Engine</th>
+                  <th className="px-4 py-2">Years</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((v) => (
+                  <tr key={v.id} onClick={() => setPicked(v.id)} className="cursor-pointer border-t border-line transition duration-200 hover:bg-brand-100">
+                    <td className="px-4 py-2 font-medium text-brand-900">{v.make}</td>
+                    <td className="px-4 py-2 text-muted">{v.series || "-"}</td>
+                    <td className="px-4 py-2 font-medium text-brand-900">{v.model}</td>
+                    <td className="px-4 py-2 text-muted">{engineLabel(v)}</td>
+                    <td className="px-4 py-2 text-muted">{v.year_from ?? "-"} to {v.year_to_text ?? "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         )}
       </main>
 
@@ -496,6 +534,12 @@ function VehicleParts({ vehicleId, vehicleLabel }: { vehicleId: string; vehicleL
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
   const [parts, setParts] = useState<(VehiclePart & { vehicle_id: string })[]>([]);
   const [msg, setMsg] = useState("");
+  const [popup, setPopup] = useState<{ partId: string; partNumber: string; description: string | null } | null>(null);
+
+  async function openPart(r: VehiclePart) {
+    const { data } = await supabase.from("parts").select("id").eq("part_number", r.part_number).maybeSingle();
+    setPopup({ partId: (data?.id as string | undefined) ?? NO_PART_ID, partNumber: r.part_number, description: r.description });
+  }
 
   useEffect(() => {
     let active = true;
@@ -547,12 +591,14 @@ function VehicleParts({ vehicleId, vehicleLabel }: { vehicleId: string; vehicleL
                   rows={parts.filter((p) => p.slot === item.slot)}
                   onAdd={addPart}
                   onRemove={removePart}
+                  onOpen={openPart}
                 />
               ))}
             </div>
           </div>
         ))}
       </div>
+      {popup && <PartPopup partId={popup.partId} partNumber={popup.partNumber} description={popup.description} onClose={() => setPopup(null)} />}
     </section>
   );
 }
@@ -563,12 +609,14 @@ function SlotRow({
   vehicleLabel,
   onAdd,
   onRemove,
+  onOpen,
 }: {
   item: Slot;
   rows: VehiclePart[];
   vehicleLabel: string;
   onAdd: (slot: string, partNumber: string, description: string) => Promise<boolean>;
   onRemove: (id: string) => void;
+  onOpen: (r: VehiclePart) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [pn, setPn] = useState("");
@@ -594,7 +642,7 @@ function SlotRow({
           {rows.map((r) => (
             <div key={r.id} className="mt-1 flex items-start justify-between gap-2 rounded-xl bg-brand-50 px-3 py-2">
               <div>
-                <p className="text-sm font-bold text-brand-900">{r.part_number}</p>
+                <button type="button" onClick={() => onOpen(r)} className="text-left text-sm font-bold text-brand-900 underline-offset-2 hover:underline">{r.part_number}</button>
                 {r.description && <p className="text-xs text-muted">{r.description}</p>}
               </div>
               <div className="flex shrink-0 gap-1">
