@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { House, Trash2 } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AppHeader from "@/components/AppHeader";
 
@@ -41,6 +40,7 @@ export default function ClientDatabasePage() {
   const [form, setForm] = useState(EMPTY);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
+  const [adding, setAdding] = useState(false);
 
   async function load() {
     const { data, error } = await supabase.from("clients").select(COLUMNS).order("name");
@@ -69,6 +69,7 @@ export default function ClientDatabasePage() {
     });
     if (error) { setMessage(`Not saved: ${error.message}`); return; }
     setForm(EMPTY);
+    setAdding(false);
     setMessage("Client saved.");
     await load();
   }
@@ -106,7 +107,10 @@ export default function ClientDatabasePage() {
         </section>
 
         <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-brand-800">Clients</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-brand-800">Clients</h2>
+            <button type="button" onClick={() => { setForm(EMPTY); setAdding(true); }} className="inline-flex items-center gap-2 rounded-xl bg-brand-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.98]"><Plus size={14} aria-hidden /> Add client</button>
+          </div>
           <input className={input} placeholder="Search name, contact, email, mobile or city" value={query} onChange={(e) => setQuery(e.target.value)} />
           {shown.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">{clients.length === 0 ? "No clients yet." : "No clients match."}</p>
@@ -115,11 +119,7 @@ export default function ClientDatabasePage() {
               <table className="w-full text-sm">
                 <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-muted">
                   <tr>
-                    <th className="px-3 py-2">Client</th>
-                    <th className="px-3 py-2">Contact</th>
-                    <th className="px-3 py-2">Mobile</th>
-                    <th className="px-3 py-2">Email</th>
-                    <th className="px-3 py-2">City</th>
+                    <th className="px-3 py-2">Company</th>
                     <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
@@ -127,10 +127,6 @@ export default function ClientDatabasePage() {
                   {shown.map((c) => (
                     <tr key={c.id} className="border-t border-line">
                       <td className="px-3 py-2 font-medium text-brand-900">{c.name}</td>
-                      <td className="px-3 py-2 text-muted">{c.contact_name || "-"}</td>
-                      <td className="px-3 py-2 text-muted">{c.mobile || "-"}</td>
-                      <td className="px-3 py-2 text-muted">{c.email || "-"}</td>
-                      <td className="px-3 py-2 text-muted">{c.city || "-"}</td>
                       <td className="px-3 py-2 text-right">
                         <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.name}`} className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"><Trash2 size={16} aria-hidden /></button>
                       </td>
@@ -142,27 +138,36 @@ export default function ClientDatabasePage() {
           )}
         </section>
 
-        <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-brand-800">Add client</h2>
-          <form onSubmit={add} className="grid gap-4 sm:grid-cols-2">
-            {field("name", "Client name", "sm:col-span-2")}
-            {field("address_line1", "Address line 1", "sm:col-span-2")}
-            {field("address_line2", "Address line 2", "sm:col-span-2")}
-            {field("suburb", "Suburb")}
-            {field("city", "City")}
-            {field("postal_code", "Postal code")}
-            <div className="hidden sm:block" aria-hidden />
-            <p className="text-xs font-bold uppercase tracking-wide text-brand-800 sm:col-span-2">Contact</p>
-            {field("contact_name", "Contact name", "sm:col-span-2")}
-            {field("mobile", "Mobile")}
-            {field("email", "Email")}
-            {field("notes", "Notes", "sm:col-span-2")}
-            <div className="sm:col-span-2">
-              <button type="submit" className="rounded-xl bg-brand-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.98]">Save client</button>
-            </div>
-          </form>
-        </section>
       </main>
+
+      {adding && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-brand-900/70 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Add client">
+          <div className="w-full max-w-2xl rounded-[20px] border border-line bg-white p-5 shadow-xl sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-brand-800">Add client</h2>
+              <button type="button" onClick={() => setAdding(false)} aria-label="Close" className="rounded-full p-1.5 text-brand-800 hover:bg-brand-100"><X size={18} aria-hidden /></button>
+            </div>
+            <form onSubmit={add} className="grid gap-4 sm:grid-cols-2">
+              {field("name", "Client name", "sm:col-span-2")}
+              {field("address_line1", "Address line 1", "sm:col-span-2")}
+              {field("address_line2", "Address line 2", "sm:col-span-2")}
+              {field("suburb", "Suburb")}
+              {field("city", "City")}
+              {field("postal_code", "Postal code")}
+              <div className="hidden sm:block" aria-hidden />
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-800 sm:col-span-2">Contact</p>
+              {field("contact_name", "Contact name", "sm:col-span-2")}
+              {field("mobile", "Mobile")}
+              {field("email", "Email")}
+              {field("notes", "Notes", "sm:col-span-2")}
+              <div className="flex gap-3 sm:col-span-2">
+                <button type="submit" className="rounded-xl bg-brand-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.98]">Save client</button>
+                <button type="button" onClick={() => setAdding(false)} className="rounded-xl border border-brand-700 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-brand-800 transition duration-200 hover:bg-brand-100">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
