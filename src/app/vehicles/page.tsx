@@ -70,6 +70,7 @@ export default function VehiclesPage() {
   const [model, setModel] = useState("");
   const [engine, setEngine] = useState("");
   const [year, setYear] = useState("");
+  const [applied, setApplied] = useState({ make: "", series: "", model: "", engine: "", year: "" });
   const [editing, setEditing] = useState<Vehicle | "new" | null>(null);
 
   async function loadAll() {
@@ -107,15 +108,24 @@ export default function VehiclesPage() {
   }, [rows, make, series, model]);
 
   const filtered = useMemo(() => {
-    const y = year ? Number(year) : null;
+    const y = applied.year ? Number(applied.year) : null;
     return rows.filter((r) =>
-      (!make || r.make === make) &&
-      (!series || r.series === series) &&
-      (!model || r.model === model) &&
-      (!engine || engineLabel(r) === engine) &&
+      (!applied.make || r.make === applied.make) &&
+      (!applied.series || r.series === applied.series) &&
+      (!applied.model || r.model === applied.model) &&
+      (!applied.engine || engineLabel(r) === applied.engine) &&
       (y == null || yearMatches(r, y)),
     );
-  }, [rows, make, series, model, engine, year]);
+  }, [rows, applied]);
+
+  function search() {
+    setApplied({ make, series, model, engine, year });
+  }
+
+  function clearFilters() {
+    setMake(""); setSeries(""); setModel(""); setEngine(""); setYear("");
+    setApplied({ make: "", series: "", model: "", engine: "", year: "" });
+  }
 
   function pickMake(v: string) { setMake(v); setSeries(""); setModel(""); setEngine(""); }
   function pickSeries(v: string) { setSeries(v); setModel(""); setEngine(""); }
@@ -217,11 +227,12 @@ export default function VehiclesPage() {
           </label>
         </section>
 
-        {(make || series || model || engine || year) && (
-          <div className="-mt-2 flex justify-end">
-            <button type="button" onClick={() => { setMake(""); setSeries(""); setModel(""); setEngine(""); setYear(""); }} className="text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline">Clear filters</button>
-          </div>
-        )}
+        <div className="-mt-2 flex justify-end gap-3">
+          {(make || series || model || engine || year) && (
+            <button type="button" onClick={clearFilters} className="text-xs font-semibold uppercase tracking-wide text-brand-700 hover:underline">Clear filters</button>
+          )}
+          <button type="button" onClick={search} className="rounded-xl bg-brand-900 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-white transition duration-200 hover:bg-brand-800 active:scale-[0.97]">Search</button>
+        </div>
 
         {filtered.length === 1 && (
           <VehicleDetail vehicle={filtered[0]} onEdit={() => setEditing(filtered[0])} />
