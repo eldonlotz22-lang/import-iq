@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { House, Plus, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { PartPopup } from "@/components/PartPopup";
 
 type Company = { id: string; name: string };
 type Part = { id: string; part_number: string; description: string | null; category: string | null; is_example: boolean };
@@ -17,6 +18,7 @@ export default function PartsPage() {
   const [parts, setParts] = useState<Part[]>([]);
   const [refs, setRefs] = useState<Ref[]>([]);
   const [selected, setSelected] = useState<string>("");
+  const [popupOpen, setPopupOpen] = useState(false);
   const [newPart, setNewPart] = useState("");
   const [newCompany, setNewCompany] = useState("");
   const [status, setStatus] = useState("");
@@ -112,7 +114,7 @@ export default function PartsPage() {
         <section className="grid gap-4 rounded-[20px] border border-line bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-6">
           <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold uppercase tracking-wide text-brand-800" htmlFor="part">Main part number</label>
-            <select id="part" value={selected} onChange={(e) => setSelected(e.target.value)} className={input}>
+            <select id="part" value={selected} onChange={(e) => { setSelected(e.target.value); setPopupOpen(true); }} className={input}>
               {parts.map((p) => (
                 <option key={p.id} value={p.id}>{p.part_number}{p.is_example ? " (example)" : ""}</option>
               ))}
@@ -131,6 +133,10 @@ export default function PartsPage() {
             <p className="text-xs text-muted">{companies.map((c) => c.name).join(", ") || "No companies yet"}</p>
           </div>
         </section>
+
+        {part && popupOpen && (
+          <PartPopup partId={part.id} partNumber={part.part_number} description={part.description} onClose={() => setPopupOpen(false)} />
+        )}
 
         {part && (
           <section className="grid gap-4 rounded-[20px] border border-line bg-white p-5 shadow-sm sm:grid-cols-3 sm:p-6">
